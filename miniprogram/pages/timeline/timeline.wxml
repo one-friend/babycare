@@ -1,0 +1,85 @@
+<view class="page">
+  <view class="filter-card">
+    <scroll-view scroll-x class="filter-bar" enable-flex>
+      <view
+        class="filter-item {{filter === 'all' ? 'active' : ''}}"
+        data-filter="all"
+        bindtap="setFilter"
+      >全部</view>
+      <view
+        class="filter-item {{filter === 'kick' ? 'active' : ''}}"
+        data-filter="kick"
+        bindtap="setFilter"
+      >胎动</view>
+      <view
+        class="filter-item {{filter === 'contraction' ? 'active' : ''}}"
+        data-filter="contraction"
+        bindtap="setFilter"
+      >宫缩</view>
+      <view
+        class="filter-item {{filter === 'maternal_weight' ? 'active' : ''}}"
+        data-filter="maternal_weight"
+        bindtap="setFilter"
+      >体重</view>
+      <view
+        class="filter-item {{filter === 'fetal_weight' ? 'active' : ''}}"
+        data-filter="fetal_weight"
+        bindtap="setFilter"
+      >胎儿</view>
+    </scroll-view>
+  </view>
+
+  <block wx:if="{{!filteredItems.length}}">
+    <view class="empty-wrap">
+      <view class="empty-card">
+        <view class="empty-icon-ring">
+          <text class="empty-icon">📝</text>
+        </view>
+        <view class="empty-title">还没有记录</view>
+        <view class="empty-desc" wx:if="{{emptyHint}}">{{emptyHint}}</view>
+        <view class="empty-desc" wx:elif="{{!hasProfile}}">设置档案后可按孕周追踪，也可以先体验数胎动</view>
+        <view class="empty-desc" wx:else>记录会自动汇总在这里，方便回顾</view>
+
+        <view class="empty-actions">
+          <view wx:if="{{!hasProfile}}" class="action-btn primary" bindtap="goProfile">设置档案</view>
+          <view wx:if="{{filter !== 'all' && items.length}}" class="action-btn secondary" bindtap="resetFilter">查看全部</view>
+          <view class="action-btn {{hasProfile && filter === 'all' ? 'primary' : 'secondary'}}" bindtap="goKick">去数胎动</view>
+          <view class="action-btn ghost" bindtap="goTools">浏览工具</view>
+        </view>
+      </view>
+
+      <view class="empty-preview">
+        <view class="preview-label">记录会像这样展示</view>
+        <view class="preview-item ghost-item">
+          <view class="preview-dot"></view>
+          <view class="preview-body">
+            <view class="preview-line wide"></view>
+            <view class="preview-line narrow"></view>
+          </view>
+        </view>
+        <view class="preview-item ghost-item">
+          <view class="preview-dot accent"></view>
+          <view class="preview-body">
+            <view class="preview-line wide"></view>
+            <view class="preview-line narrow"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:else class="timeline">
+    <view wx:for="{{filteredItems}}" wx:key="id" wx:if="{{index < displayCount}}" class="timeline-item">
+      <view class="timeline-dot" style="background: {{item.color}}"></view>
+      <view class="timeline-content card">
+        <view class="timeline-head">
+          <text class="timeline-icon">{{item.icon}}</text>
+          <text class="timeline-title">{{item.title}}</text>
+          <text class="timeline-time">{{item.datetime}}</text>
+        </view>
+        <view class="timeline-summary">{{item.summary}}</view>
+      </view>
+    </view>
+    <view wx:if="{{hasMore}}" class="load-more" bindtap="loadMore">加载更多</view>
+  </view>
+</view>

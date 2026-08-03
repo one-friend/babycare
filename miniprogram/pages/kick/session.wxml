@@ -1,0 +1,26 @@
+<view class="container session-page">
+  <view class="timer-text">{{timerText}}</view>
+  <view class="timer-hint">{{mode === '12hour' ? '累计有效胎动' : '剩余时间'}}</view>
+
+  <view class="count-circle {{ripple ? 'pulse' : ''}}">
+    <view class="big-number">{{validCount}}</view>
+    <view class="count-label">次有效胎动</view>
+  </view>
+
+  <button class="btn-primary kick-btn" bindtap="onKick">动了一下 👆</button>
+
+  <view class="action-row">
+    <button class="btn-secondary" bindtap="undoKick">撤销</button>
+    <button class="btn-secondary" bindtap="confirmEnd">结束</button>
+  </view>
+
+  <view class="interval-chart" wx:if="{{intervalBars.length}}">
+    <view
+      wx:for="{{intervalBars}}"
+      wx:key="index"
+      class="interval-bar"
+      style="height: {{item}}rpx;"
+    />
+  </view>
+  <view class="text-muted interval-label">最近点击间隔</view>
+</view>

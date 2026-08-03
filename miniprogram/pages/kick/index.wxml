@@ -1,0 +1,32 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">选择计时模式</view>
+    <view class="card-subtitle">有效胎动：连续两次间隔 ≥ 2 分钟计 1 次</view>
+    <view
+      wx:for="{{modes}}"
+      wx:key="id"
+      class="mode-item"
+      data-id="{{item.id}}"
+      bindtap="startMode"
+    >
+      <view class="mode-name">{{item.name}}</view>
+      <view class="mode-desc">{{item.desc}}</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{chartData.length}}">
+    <view class="card-title">近7次趋势</view>
+    <mini-chart canvasId="kickTrend" data="{{chartData}}" labels="{{chartLabels}}" width="620" height="200" />
+  </view>
+
+  <view class="card">
+    <view class="card-title">最近记录</view>
+    <block wx:if="{{!recentRecords.length}}">
+      <empty-state icon="👣" text="还没有胎动记录" />
+    </block>
+    <view wx:for="{{recentRecords}}" wx:key="id" class="record-row">
+      <view>{{item.date}} {{item.startTime}}</view>
+      <view class="record-count">{{item.count}} 次</view>
+    </view>
+  </view>
+</view>

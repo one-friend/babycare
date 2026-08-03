@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "待产包",
+  "usingComponents": {
+    "progress-ring": "/components/progress-ring/progress-ring"
+  }
+}

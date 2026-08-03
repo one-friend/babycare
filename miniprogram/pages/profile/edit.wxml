@@ -1,0 +1,29 @@
+<view class="container">
+  <view class="card">
+    <view class="form-item">
+      <text class="form-label">预产期</text>
+      <picker mode="date" value="{{profile.dueDate}}" bindchange="onDueDateChange">
+        <view class="form-picker">{{profile.dueDate || '请选择'}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">身高 (cm)</text>
+      <input class="form-input" type="digit" value="{{profile.height}}" data-field="height" bindinput="onInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">孕前体重 (kg)</text>
+      <input class="form-input" type="digit" value="{{profile.preWeight}}" data-field="preWeight" bindinput="onInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">所在省份</text>
+      <picker mode="selector" range="{{provinces}}" value="{{provinceIndex}}" bindchange="onProvinceChange">
+        <view class="form-picker">{{profile.province || '请选择'}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <button class="btn-primary btn-block" bindtap="save">保存</button>
+</view>

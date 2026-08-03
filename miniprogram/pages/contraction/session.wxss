@@ -1,0 +1,38 @@
+.session-page {
+  text-align: center;
+}
+
+.timer-display {
+  font-size: 96rpx;
+  font-weight: 700;
+  color: #80cbc4;
+  line-height: 1.2;
+}
+
+.timer-label {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 48rpx;
+}
+
+.contraction-btn {
+  width: 80%;
+  margin: 0 auto 32rpx;
+  padding: 32rpx;
+  font-size: 36rpx;
+}
+
+.contraction-btn.active {
+  background: linear-gradient(135deg, #80cbc4, #4db6ac);
+}
+
+.hint-card {
+  text-align: left;
+}
+
+.record-item {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+  font-size: 28rpx;
+  text-align: left;
+}

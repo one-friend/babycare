@@ -1,0 +1,32 @@
+<view class="container session-page">
+  <view class="timer-display">{{currentDurationText}}</view>
+  <view class="timer-label">{{active ? '宫缩进行中' : '等待开始'}}</view>
+
+  <button
+    class="btn-primary contraction-btn {{active ? 'active' : ''}}"
+    bindtap="toggleContraction"
+  >
+    {{active ? '宫缩结束' : '宫缩开始'}}
+  </button>
+
+  <view class="card" wx:if="{{!active}}">
+    <view class="form-label">强度（可选）{{intensity}} 级</view>
+    <slider min="0" max="4" value="{{intensity - 1}}" activeColor="#FF8A80" bindchange="onIntensityChange" />
+  </view>
+
+  <view class="card hint-card">
+    <view class="status-tag {{analysis.level === 'danger' ? 'danger' : analysis.level === 'warning' ? 'warning' : 'success'}}">
+      {{analysis.message}}
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">本次记录 ({{records.length}})</view>
+    <view wx:for="{{records}}" wx:key="startTime" class="record-item">
+      <view>第 {{index + 1}} 次 · {{item.durationSec}} 秒</view>
+      <view class="text-muted" wx:if="{{item.intervalMin}}">距上次 {{item.intervalMin}} 分钟</view>
+    </view>
+  </view>
+
+  <button class="btn-secondary btn-block" bindtap="saveSession" wx:if="{{records.length}}">保存本次</button>
+</view>

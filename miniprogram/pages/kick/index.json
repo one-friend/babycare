@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "数胎动",
+  "usingComponents": {
+    "mini-chart": "/components/mini-chart/mini-chart",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

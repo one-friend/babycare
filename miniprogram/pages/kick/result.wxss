@@ -1,0 +1,22 @@
+.result-card {
+  text-align: center;
+}
+
+.result-card .status-tag {
+  margin: 16rpx auto 12rpx;
+}
+
+.result-card .status-tag.success {
+  background: rgba(128, 203, 196, 0.15);
+  color: #80cbc4;
+}
+
+.result-card .status-tag.warning {
+  background: rgba(255, 213, 79, 0.2);
+  color: #f9a825;
+}
+
+.result-card .status-tag.danger {
+  background: rgba(239, 83, 80, 0.12);
+  color: #ef5350;
+}

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "母婴助手",
+  "usingComponents": {
+    "progress-ring": "/components/progress-ring/progress-ring",
+    "mini-chart": "/components/mini-chart/mini-chart"
+  }
+}

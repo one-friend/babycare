@@ -1,0 +1,66 @@
+<view class="container">
+  <!-- 顶部娱乐声明 -->
+  <view class="fun-banner">
+    <view class="fun-banner-title">🎲 仅供娱乐 · 趣味小游戏</view>
+    <view class="fun-banner-desc">
+      本功能是基于网络流传的民间说法做的小游戏，结果仅供娱乐，没有任何科学依据，猜对猜错都请一笑而过～
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">无创报告上的三项数值</view>
+    <view class="card-subtitle">请对照报告填写，数值可正可负（娱乐用途，不保存任何数据）</view>
+    <view class="form-item">
+      <text class="form-label">13 号数值</text>
+      <input class="form-input" type="digit" value="{{t13}}" data-field="t13" bindinput="onInput" placeholder="如 0.83 或 -1.25" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">18 号数值</text>
+      <input class="form-input" type="digit" value="{{t18}}" data-field="t18" bindinput="onInput" placeholder="如 -0.56" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">21 号数值</text>
+      <input class="form-input" type="digit" value="{{t21}}" data-field="t21" bindinput="onInput" placeholder="如 1.02" />
+    </view>
+    <button class="btn-primary btn-block" bindtap="guess">开始趣味猜测</button>
+    <view class="btn-hint">🎯 准确率约等于抛硬币</view>
+  </view>
+
+  <!-- 猜测结果 -->
+  <view class="card result-card" wx:if="{{result}}">
+    <view class="fun-tag">仅供娱乐</view>
+    <view class="result-emoji">{{result.emoji}}</view>
+    <view class="result-text" style="color: {{result.color}};">{{result.text}}</view>
+    <view class="result-sub">{{result.sub}}</view>
+
+    <view class="vote-list">
+      <view class="vote-title">民间说法投票明细（纯属娱乐）</view>
+      <view wx:for="{{result.votes}}" wx:key="name" class="vote-row">
+        <text class="vote-name">{{item.name}}</text>
+        <text class="vote-side {{item.side === 'blue' ? 'vote-blue' : item.side === 'pink' ? 'vote-pink' : ''}}">
+          {{item.sideText}}
+        </text>
+      </view>
+    </view>
+
+    <view class="coin-note">
+      🪙 无论结果是蓝是粉，猜中的概率都约等于抛硬币（各 50%），猜中纯属巧合，请勿当真。
+    </view>
+    <button class="btn-secondary btn-block" bindtap="reset">再玩一次</button>
+  </view>
+
+  <!-- 说明区 -->
+  <view class="card note-card">
+    <view class="card-title">请务必阅读</view>
+    <view class="note-list">
+      <view wx:for="{{notes}}" wx:key="index" class="note-item">
+        <text class="note-dot">{{index + 1}}</text>
+        <text class="note-text">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="disclaimer">
+    再次强调：本功能仅供娱乐，不构成任何医学建议，也不构成任何形式的性别鉴定。关于报告数值的任何疑问，请咨询您的产检医生。
+  </view>
+</view>

@@ -1,0 +1,33 @@
+<view class="container">
+  <view class="card">
+    <view class="form-item">
+      <text class="form-label">月平均工资 / 社保基数 (元)</text>
+      <input class="form-input" type="digit" value="{{monthlySalary}}" data-field="monthlySalary" bindinput="onInput" placeholder="如 12000" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">产假天数</text>
+      <input class="form-input" type="number" value="{{leaveDays}}" bindinput="onLeaveDaysInput" />
+      <view class="text-muted">可从产假计算器自动带入</view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">计算方式</text>
+      <picker mode="selector" range="{{modes}}" value="{{modeIndex}}" bindchange="onModeChange">
+        <view class="form-picker">{{modes[modeIndex]}}</view>
+      </picker>
+    </view>
+
+    <button class="btn-primary btn-block" bindtap="calculate">计算津贴</button>
+  </view>
+
+  <view class="card result-card" wx:if="{{result}}">
+    <view class="result-label">预估生育津贴</view>
+    <view class="big-number">¥{{result.total}}</view>
+    <view class="result-line">日均 {{result.daily}} 元</view>
+    <view class="result-line">相当于 {{result.months}} 个月工资</view>
+    <view class="formula">{{formulaText}}</view>
+  </view>
+
+  <view class="disclaimer">计算结果仅供参考，实际发放以当地社保部门核算为准。</view>
+</view>

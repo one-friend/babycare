@@ -1,0 +1,24 @@
+.result-card {
+  text-align: center;
+}
+
+.result-label {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 8rpx;
+}
+
+.result-line {
+  font-size: 26rpx;
+  color: #666;
+  margin-top: 12rpx;
+}
+
+.formula {
+  margin-top: 24rpx;
+  padding: 16rpx;
+  background: #fff8f5;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  color: #999;
+}

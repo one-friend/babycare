@@ -1,0 +1,16 @@
+<view class="container">
+  <view class="card result-card">
+    <view class="big-number">{{record.count}}<text class="big-number-unit">次</text></view>
+    <view class="status-tag {{status.level}}">{{status.text}}</view>
+    <view class="text-muted">{{record.date}} {{record.startTime}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">趋势对比</view>
+    <mini-chart canvasId="kickResultChart" data="{{chartData}}" labels="{{chartLabels}}" width="620" height="200" />
+  </view>
+
+  <view class="disclaimer">胎动监测仅供参考，如有异常请及时就医。</view>
+
+  <button class="btn-primary btn-block" bindtap="save">保存记录</button>
+</view>

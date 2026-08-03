@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "胎儿体重估算",
+  "usingComponents": {
+    "mini-chart": "/components/mini-chart/mini-chart"
+  }
+}

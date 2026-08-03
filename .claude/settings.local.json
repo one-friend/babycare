@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --check /Users/hutianqi/babycare/miniprogram/pages/nipt/index.js)",
+      "Bash(node --check /Users/hutianqi/babycare/miniprogram/pages/index/index.js)",
+      "Bash(node --check /Users/hutianqi/babycare/miniprogram/utils/constants.js)",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('/Users/hutianqi/babycare/miniprogram/app.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('/Users/hutianqi/babycare/miniprogram/pages/nipt/index.json','utf8'\\)\\); console.log\\('all OK'\\)\")",
+      "WebSearch",
+      "Bash(node --check utils/holidays.js)",
+      "Bash(node --check utils/formulas.js)",
+      "Bash(node --check pages/maternity-leave/index.js)",
+      "Bash(node --check pages/allowance/index.js)",
+      "Bash(node -e ' *)",
+      "Bash(node --check components/mini-chart/mini-chart.js)",
+      "Bash(node --check pages/maternal-weight/index.js)",
+      "Bash(node --check utils/storage.js)",
+      "Bash(node --check /Users/hutianqi/babycare/miniprogram/pages/maternal-weight/index.js)",
+      "WebFetch(domain:radiopaedia.org)",
+      "WebFetch(domain:www.ultrasoundpaedia.com)",
+      "Bash(node *)"
+    ]
+  }
+}

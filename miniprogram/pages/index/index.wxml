@@ -1,0 +1,148 @@
+<view class="container">
+  <!-- 未设置档案：引导页 -->
+  <block wx:if="{{!hasProfile}}">
+    <view class="welcome-hero">
+      <view class="welcome-badge">孕期助手</view>
+      <view class="welcome-title">你好，准妈妈 🤰</view>
+      <view class="welcome-desc">数胎动、记体重、算产假，一个 App 轻松搞定</view>
+      <button class="btn-primary welcome-btn" bindtap="goProfile">设置孕期档案</button>
+      <view class="welcome-hint">约 30 秒 · 填写预产期即可开始</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">开始只需 3 步</view>
+      <view class="steps">
+        <view
+          wx:for="{{onboardingSteps}}"
+          wx:key="step"
+          class="step-item {{item.done ? 'done' : ''}} {{item.step == 1 ? 'current' : ''}}"
+        >
+          <view class="step-num">{{item.done ? '✓' : item.step}}</view>
+          <view class="step-body">
+            <view class="step-title">{{item.title}}</view>
+            <view class="step-desc">{{item.desc}}</view>
+          </view>
+          <view class="step-icon">{{item.icon}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">无需档案，现在就能用</view>
+      <view class="card-subtitle">这些工具不依赖预产期，可直接体验</view>
+      <view class="tool-grid">
+        <view
+          wx:for="{{popularTools}}"
+          wx:key="id"
+          class="tool-chip tool-chip-{{index}}"
+          data-path="{{item.path}}"
+          bindtap="goTool"
+        >
+          <text class="tool-chip-icon">{{item.icon}}</text>
+          <text class="tool-chip-name">{{item.name}}</text>
+        </view>
+      </view>
+      <view class="more-tools" bindtap="goToolsTab">
+        查看全部 {{toolCount}} 个工具 →
+      </view>
+    </view>
+
+    <view class="card preview-card">
+      <view class="card-title">设置档案后，你将看到</view>
+      <view class="preview-list">
+        <view wx:for="{{featurePreviews}}" wx:key="title" class="preview-item">
+          <view class="preview-icon-wrap">{{item.icon}}</view>
+          <view class="preview-info">
+            <view class="preview-title">{{item.title}}</view>
+            <view class="preview-desc">{{item.desc}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="preview-mock">
+        <view class="mock-bar mock-bar-wide"></view>
+        <view class="mock-bar mock-bar-short"></view>
+        <view class="mock-dots">
+          <view class="mock-dot active"></view>
+          <view class="mock-dot active"></view>
+          <view class="mock-dot active"></view>
+          <view class="mock-dot"></view>
+          <view class="mock-dot"></view>
+          <view class="mock-dot"></view>
+          <view class="mock-dot"></view>
+        </view>
+        <view class="mock-caption">孕周进度 · 本周摘要 · 数据图表</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 已设置档案：正常首页 -->
+  <block wx:else>
+    <view class="card gestational-card" bindtap="goProfile">
+      <view class="gestational-top">
+        <view>
+          <view class="gestational-label">{{gestational.label}}</view>
+          <view class="text-muted">距离预产期还有 {{gestational.daysLeft}} 天</view>
+        </view>
+        <view class="gestational-progress-text">{{gestational.progress}}%</view>
+      </view>
+      <view class="ring-row">
+        <progress-ring progress="{{gestational.progress}}" size="160" strokeWidth="10">
+          <text class="ring-emoji">{{babySize.emoji}}</text>
+        </progress-ring>
+        <view class="baby-size">
+          <view class="baby-size-title">宝宝大小</view>
+          <view class="baby-size-desc">约等于 {{babySize.desc}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">今日快捷</view>
+      <view class="quick-grid">
+        <view
+          wx:for="{{quickActions}}"
+          wx:key="id"
+          class="quick-item {{item.highlight ? 'highlight' : ''}}"
+          data-path="{{item.path}}"
+          data-tab="{{item.tab}}"
+          bindtap="goTool"
+        >
+          <view class="quick-icon">{{item.icon}}</view>
+          <view class="quick-name">{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">本周摘要</view>
+      <view class="summary-row">
+        <view class="summary-label">胎动记录</view>
+        <view class="summary-value">{{weekSummary.kickDays}}/7 天</view>
+      </view>
+      <view class="kick-dots">
+        <view
+          wx:for="{{weekSummary.kickDots}}"
+          wx:key="index"
+          class="kick-dot {{item ? 'active' : ''}}"
+        />
+      </view>
+
+      <view class="summary-row" wx:if="{{weekSummary.weightTrend.length}}">
+        <view class="summary-label">体重趋势</view>
+      </view>
+      <mini-chart
+        wx:if="{{weekSummary.weightTrend.length}}"
+        canvasId="homeWeightChart"
+        data="{{weekSummary.weightTrend}}"
+        labels="{{weekSummary.weightLabels}}"
+        width="620"
+        height="180"
+      />
+
+      <view class="summary-row" wx:if="{{weekSummary.contractionCount24h > 0}}">
+        <view class="summary-label">近24小时宫缩</view>
+        <view class="summary-value text-warning">{{weekSummary.contractionCount24h}} 次</view>
+      </view>
+    </view>
+  </block>
+</view>

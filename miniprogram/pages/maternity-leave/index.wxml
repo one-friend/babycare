@@ -1,0 +1,82 @@
+<view class="container">
+  <view class="card">
+    <view class="form-item">
+      <text class="form-label">预产期 / 生产日期</text>
+      <picker mode="date" value="{{dueDate}}" bindchange="onDueDateChange">
+        <view class="form-picker">{{dueDate}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">基本产假天数</text>
+      <input class="form-input" type="number" value="{{baseDays}}" data-field="baseDays" bindinput="onNumberInput" bindblur="onNumberBlur" placeholder="如 158" />
+      <view class="form-hint">国家法定 98 天 + 当地奖励假，请按所在地政策填写（常见 128～188 天）</view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">陪产假 / 护理假天数</text>
+      <input class="form-input" type="number" value="{{paternityDays}}" data-field="paternityDays" bindinput="onNumberInput" bindblur="onNumberBlur" placeholder="如 15" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">生产方式</text>
+      <view class="type-row">
+        <view class="type-btn {{deliveryType === 'natural' ? 'active' : ''}}" data-type="natural" bindtap="setDeliveryType">顺产</view>
+        <view class="type-btn {{deliveryType === 'cesarean' ? 'active' : ''}}" data-type="cesarean" bindtap="setDeliveryType">剖宫产 +15天</view>
+      </view>
+    </view>
+
+    <view class="setting-row">
+      <text>难产假 (+15天)</text>
+      <switch checked="{{difficult}}" bindchange="toggleDifficult" color="#FF8A80" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">胎儿数量：{{multipleCount}} 胎{{multipleCount > 1 ? '（每多 1 胎 +15天）' : ''}}</text>
+      <slider min="0" max="2" value="{{multipleCount - 1}}" activeColor="#FF8A80" bindchange="onMultipleChange" />
+    </view>
+  </view>
+
+  <view class="card result-card" wx:if="{{result && bestPlan}}">
+    <view class="big-number">{{result.leaveDays}}<text class="big-number-unit">天</text></view>
+    <view class="result-line">推荐 {{bestPlan.startDate}}（{{bestPlan.startWeek}}）开始</view>
+    <view class="result-line">至 {{bestPlan.endDate}} 结束 · 复工日 {{bestReturnDate}}</view>
+    <view class="result-line">陪产假 {{result.paternityDays}} 天</view>
+    <view class="countdown" wx:if="{{daysLeft > 0}}">距离产假结束还有 {{daysLeft}} 天</view>
+  </view>
+
+  <view class="card" wx:if="{{plans.length}}">
+    <view class="card-title">什么时候开始休最划算？</view>
+    <view class="card-subtitle">
+      以预产期为中心前后各 5 天，共 {{plans.length}} 种方案。产假按连续自然日计算，周末和法定假不额外顺延，所以假期覆盖的工作日越多，相当于少上的班越多，利用率越高。
+    </view>
+    <view class="plan-tip" wx:if="{{bestGain > 0}}">💡 最优方案比最差方案多覆盖 {{bestGain}} 个工作日</view>
+
+    <view
+      wx:for="{{plans}}"
+      wx:key="startDate"
+      class="plan-row {{item.isBest ? 'plan-best' : ''}}"
+    >
+      <view class="plan-head">
+        <view class="plan-dates">
+          {{item.startShort}} {{item.startWeek}} 开始 → {{item.endShort}} 结束
+        </view>
+        <view wx:if="{{item.isBest}}" class="plan-badge">利用率最高</view>
+      </view>
+      <view class="plan-stats">
+        <text>工作日 {{item.workdays}}</text>
+        <text>周末 {{item.weekends}}</text>
+        <text>法定假 {{item.holidays}}</text>
+        <text>调休 {{item.adjusted}}</text>
+      </view>
+      <view class="plan-foot">
+        <text class="plan-holidays">{{item.holidayText ? '覆盖 ' + item.holidayText + (item.estimated ? '（含预估）' : '') : '不覆盖法定假'}}</text>
+        <text class="plan-total {{item.isBest ? 'plan-total-best' : ''}}">总工作 {{item.totalWork}} 天</text>
+      </view>
+    </view>
+
+    <view class="plan-note" wx:if="{{hasEstimated}}">* 2027 年放假安排尚未公布，涉及 2027 年的法定假为按规律预估值（不含调休），请以国务院正式通知为准。</view>
+  </view>
+
+  <view class="disclaimer">各地产假政策不同且可能更新，基本天数请按当地人社部门及单位规定填写；休假开始时间需与单位协商确认，计算结果仅供参考。</view>
+</view>

@@ -1,0 +1,82 @@
+.progress-card {
+  background: linear-gradient(135deg, #fff, #faf6f4);
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+}
+
+.progress-num {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #a1887f;
+}
+
+.progress-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.progress-desc {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 16rpx;
+}
+
+.share-btn {
+  font-size: 24rpx;
+  padding: 12rpx 24rpx;
+}
+
+.cat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.add-btn {
+  font-size: 24rpx;
+  color: #ff8a80;
+}
+
+.bag-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.bag-item.checked .bag-name {
+  color: #999;
+  text-decoration: line-through;
+}
+
+.checkbox {
+  width: 40rpx;
+  height: 40rpx;
+  border: 2rpx solid #ddd;
+  border-radius: 8rpx;
+  text-align: center;
+  line-height: 36rpx;
+  font-size: 24rpx;
+  flex-shrink: 0;
+}
+
+.checkbox.on {
+  background: #80cbc4;
+  border-color: #80cbc4;
+  color: #fff;
+}
+
+.bag-name {
+  font-size: 28rpx;
+}
+
+.bag-qty {
+  font-size: 22rpx;
+  color: #999;
+}

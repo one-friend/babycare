@@ -1,0 +1,6 @@
+<view class="ring-wrap" style="width: {{size}}rpx; height: {{size}}rpx;">
+  <canvas type="2d" id="progressRing" class="ring-canvas" style="width: {{size}}rpx; height: {{size}}rpx;"></canvas>
+  <view class="ring-center" wx:if="{{showText}}">
+    <slot></slot>
+  </view>
+</view>

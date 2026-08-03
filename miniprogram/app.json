@@ -1,0 +1,62 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/tools/tools",
+    "pages/timeline/timeline",
+    "pages/profile/profile",
+    "pages/profile/edit",
+    "pages/kick/index",
+    "pages/kick/session",
+    "pages/kick/result",
+    "pages/contraction/index",
+    "pages/contraction/session",
+    "pages/fetal-weight/index",
+    "pages/maternal-weight/index",
+    "pages/maternity-leave/index",
+    "pages/allowance/index",
+    "pages/hospital-bag/index",
+    "pages/nipt/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FF8A80",
+    "navigationBarTitleText": "母婴助手",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#FFF8F5",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#FF8A80",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home-inactive.png",
+        "selectedIconPath": "assets/tabbar/home.png"
+      },
+      {
+        "pagePath": "pages/tools/tools",
+        "text": "工具",
+        "iconPath": "assets/tabbar/tools-inactive.png",
+        "selectedIconPath": "assets/tabbar/tools.png"
+      },
+      {
+        "pagePath": "pages/timeline/timeline",
+        "text": "记录",
+        "iconPath": "assets/tabbar/timeline-inactive.png",
+        "selectedIconPath": "assets/tabbar/timeline.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile-inactive.png",
+        "selectedIconPath": "assets/tabbar/profile.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

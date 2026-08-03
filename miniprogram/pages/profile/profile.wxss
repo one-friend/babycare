@@ -1,0 +1,28 @@
+.profile-card {
+  background: linear-gradient(135deg, #ff8a80, #ffb4a2);
+  color: #fff;
+}
+
+.profile-week {
+  font-size: 40rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+
+.profile-meta {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 28rpx;
+}
+
+.danger-btn {
+  color: #ef5350;
+  font-size: 28rpx;
+  padding: 16rpx 0;
+}

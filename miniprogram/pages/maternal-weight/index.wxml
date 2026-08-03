@@ -1,0 +1,74 @@
+<view class="container">
+  <block wx:if="{{!profile}}">
+    <view class="card">
+      <view class="empty-text">请先在「我的」中设置孕期档案</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card overview-card">
+      <view class="overview-row">
+        <view>
+          <view class="overview-label">{{latestDateText ? '最新体重 · ' + latestDateText + ' 记录' : '孕前体重'}}</view>
+          <view class="big-number">{{latestWeight}}<text class="big-number-unit">kg</text></view>
+          <view class="overview-sub" wx:if="{{latestDateText}}">孕前 {{profile.preWeight}} kg</view>
+        </view>
+        <progress-ring progress="{{progressPercent}}" size="140" color="#9575CD">
+          <text class="ring-num">{{currentGain > 0 ? '+' : ''}}{{currentGain}}</text>
+          <text class="ring-unit">已增重 kg</text>
+        </progress-ring>
+      </view>
+      <view class="gain-info">
+        孕前 BMI {{bmi}}（{{gainRange.label}}），整个孕期建议总增重 {{gainRange.min}}–{{gainRange.max}} kg；进度环 = 已增重 ÷ 建议上限
+      </view>
+      <view class="status-tag {{gainStatus === 'warning' ? 'warning' : gainStatus === 'danger' ? 'danger' : 'success'}}" wx:if="{{records.length}}">
+        {{gainStatus === 'warning' ? '已增重超过建议上限，请注意控制' : gainStatus === 'danger' ? '体重低于孕前，如有不适请咨询医生' : '增重进度在合理范围内'}}
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">记录体重</view>
+      <view class="form-item">
+        <text class="form-label">日期（可选之前的日子补录）</text>
+        <picker mode="date" value="{{recordDate}}" end="{{today}}" bindchange="onDateChange">
+          <view class="form-picker">{{recordDate}}{{recordDate === today ? '（今天）' : '（补录）'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <input class="form-input" type="digit" value="{{weight}}" data-field="weight" bindinput="onInput" placeholder="体重 kg" />
+      </view>
+      <view class="form-item">
+        <input class="form-input" value="{{note}}" data-field="note" bindinput="onInput" placeholder="备注（如：晨起空腹）" />
+      </view>
+      <button class="btn-primary btn-block" bindtap="save">保存</button>
+      <view class="form-hint">同一天重复保存会覆盖旧记录</view>
+    </view>
+
+    <view class="card" wx:if="{{chartData.length}}">
+      <view class="card-title">体重曲线（近 {{chartData.length}} 次）</view>
+      <mini-chart canvasId="maternalWeightChart" data="{{chartData}}" labels="{{chartLabels}}" width="620" height="260" color="#9575CD" fillColor="rgba(149,117,205,0.12)" showAxis unit="kg" />
+    </view>
+
+    <view class="card" wx:if="{{weekGain}}">
+      <view class="card-title">较上次</view>
+      <view class="week-gain {{weekGain > 0.5 ? 'text-warning' : 'text-success'}}">
+        {{weekGain > 0 ? '+' : ''}}{{weekGain}} kg
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{records.length}}">
+      <view class="card-title">历史记录</view>
+      <view wx:for="{{records}}" wx:key="id" class="record-row">
+        <view class="record-main">
+          <view class="record-date">{{item.date}} <text class="record-week">{{item.weekText}}</text></view>
+          <view class="record-note" wx:if="{{item.note}}">{{item.note}}</view>
+        </view>
+        <view class="record-right">
+          <text class="record-weight">{{item.weight}} kg</text>
+          <text class="record-gain">{{item.gainText}}</text>
+          <text class="record-delete" data-id="{{item.id}}" data-date="{{item.date}}" bindtap="deleteRecord">✕</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

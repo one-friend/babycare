@@ -1,0 +1,39 @@
+<view class="container">
+  <view class="card progress-card">
+    <view class="progress-row">
+      <progress-ring progress="{{progress}}" size="160" color="#A1887F">
+        <text class="progress-num">{{progress}}%</text>
+      </progress-ring>
+      <view>
+        <view class="progress-title">准备进度</view>
+        <view class="progress-desc">已备 {{checkedCount}} / {{totalCount}} 项</view>
+        <button class="btn-secondary share-btn" open-type="share">分享给家人</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:for="{{categories}}" wx:key="id" wx:for-index="catIndex">
+    <view class="cat-header">
+      <view class="card-title">{{item.name}}</view>
+      <view class="add-btn" data-cat-index="{{catIndex}}" bindtap="addItem">+ 添加</view>
+    </view>
+    <view
+      wx:for="{{item.items}}"
+      wx:for-item="bagItem"
+      wx:for-index="itemIndex"
+      wx:key="id"
+      class="bag-item {{bagItem.checked ? 'checked' : ''}}"
+      data-cat-index="{{catIndex}}"
+      data-item-index="{{itemIndex}}"
+      bindtap="toggleItem"
+    >
+      <view class="checkbox {{bagItem.checked ? 'on' : ''}}">{{bagItem.checked ? '✓' : ''}}</view>
+      <view class="bag-info">
+        <view class="bag-name">{{bagItem.name}}</view>
+        <view class="bag-qty">{{bagItem.quantity}}</view>
+      </view>
+    </view>
+  </view>
+
+  <button class="btn-secondary btn-block" bindtap="resetTemplate">重置为默认模板</button>
+</view>

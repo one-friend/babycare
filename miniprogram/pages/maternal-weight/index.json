@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "孕妇体重",
+  "usingComponents": {
+    "mini-chart": "/components/mini-chart/mini-chart",
+    "progress-ring": "/components/progress-ring/progress-ring"
+  }
+}

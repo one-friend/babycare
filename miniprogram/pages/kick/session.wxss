@@ -1,0 +1,77 @@
+.session-page {
+  text-align: center;
+  padding-top: 48rpx;
+}
+
+.timer-text {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #666;
+}
+
+.timer-hint {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.count-circle {
+  width: 320rpx;
+  height: 320rpx;
+  border-radius: 50%;
+  background: rgba(255, 138, 128, 0.1);
+  margin: 0 auto 48rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+
+.count-circle.pulse {
+  transform: scale(1.05);
+}
+
+.count-label {
+  font-size: 26rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.kick-btn {
+  width: 80%;
+  margin-bottom: 32rpx;
+  font-size: 36rpx;
+  padding: 28rpx;
+}
+
+.action-row {
+  display: flex;
+  justify-content: center;
+  gap: 24rpx;
+  margin-bottom: 48rpx;
+}
+
+.action-row .btn-secondary {
+  width: 200rpx;
+}
+
+.interval-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16rpx;
+  height: 120rpx;
+  margin-bottom: 8rpx;
+}
+
+.interval-bar {
+  width: 32rpx;
+  min-height: 16rpx;
+  background: #ff8a80;
+  border-radius: 8rpx 8rpx 0 0;
+}
+
+.interval-label {
+  font-size: 22rpx;
+}

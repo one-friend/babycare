@@ -1,0 +1,9 @@
+{
+  "desc": "母婴助手 sitemap",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

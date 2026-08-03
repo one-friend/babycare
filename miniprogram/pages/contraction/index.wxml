@@ -1,0 +1,38 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">511 法则</view>
+    <view class="rule-text">间隔 ≤ 5 分钟 · 持续 ≥ 1 分钟 · 持续 1 小时 → 建议入院</view>
+    <view class="status-tag {{analysis.level === 'danger' ? 'danger' : analysis.level === 'warning' ? 'warning' : 'success'}}">
+      {{analysis.message}}
+    </view>
+  </view>
+
+  <button class="btn-primary btn-block" bindtap="startSession">开始记录宫缩</button>
+
+  <view class="card" wx:if="{{intervalData.length}}">
+    <view class="card-title">间隔趋势（秒）</view>
+    <mini-chart canvasId="contractionInterval" type="line" data="{{intervalData}}" width="620" height="180" color="#80CBC4" />
+  </view>
+
+  <view class="card" wx:if="{{durationData.length}}">
+    <view class="card-title">持续时间（秒）</view>
+    <mini-chart canvasId="contractionDuration" type="bar" data="{{durationData}}" width="620" height="180" color="#FF8A80" />
+  </view>
+
+  <view class="card">
+    <view class="card-title">最近记录</view>
+    <block wx:if="{{!sessions.length}}">
+      <empty-state icon="⏱" text="还没有宫缩记录" />
+    </block>
+    <view wx:for="{{sessions}}" wx:key="id" class="session-block">
+      <view class="session-date">{{item.date}}</view>
+      <view wx:for="{{item.records}}" wx:for-item="rec" wx:key="startTime" class="record-row">
+        <text>{{rec.timeShort}}</text>
+        <text>持续 {{rec.durationSec}}秒</text>
+        <text wx:if="{{rec.intervalMin}}">间隔 {{rec.intervalMin}}分钟</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="disclaimer">宫缩记录仅供参考，请结合医嘱判断。</view>
+</view>
