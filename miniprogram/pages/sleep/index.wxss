@@ -1,0 +1,82 @@
+.ongoing-card {
+  text-align: center;
+  padding: 48rpx 32rpx;
+}
+
+.ongoing-card.sleeping {
+  background: linear-gradient(135deg, rgba(149, 117, 205, 0.12), rgba(79, 195, 247, 0.1));
+}
+
+.ongoing-icon {
+  font-size: 72rpx;
+  margin-bottom: 16rpx;
+}
+
+.ongoing-label {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.ongoing-time {
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #9575cd;
+  font-variant-numeric: tabular-nums;
+  margin: 12rpx 0;
+}
+
+.today-total {
+  font-size: 24rpx;
+}
+
+.wake-btn {
+  margin-top: 32rpx;
+  width: 100%;
+}
+
+.form-row {
+  display: flex;
+  gap: 24rpx;
+}
+
+.form-half {
+  flex: 1;
+}
+
+.manual-tip {
+  font-size: 22rpx;
+  text-align: center;
+  margin-top: 16rpx;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-main {
+  flex: 1;
+}
+
+.record-time {
+  font-weight: 600;
+  font-size: 28rpx;
+  margin-bottom: 4rpx;
+}
+
+.record-meta {
+  font-size: 24rpx;
+}
+
+.record-delete {
+  color: #ef5350;
+  font-size: 26rpx;
+  padding: 8rpx 0 8rpx 16rpx;
+}

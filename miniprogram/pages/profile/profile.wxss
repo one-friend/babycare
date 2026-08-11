@@ -26,3 +26,17 @@
   font-size: 28rpx;
   padding: 16rpx 0;
 }
+
+.interval-picker {
+  color: #ff8a80;
+  font-weight: 600;
+  padding: 8rpx 20rpx;
+  background: rgba(255, 138, 128, 0.08);
+  border-radius: 24rpx;
+  font-size: 26rpx;
+}
+
+.setting-hint {
+  font-size: 22rpx;
+  margin-top: 12rpx;
+}

@@ -1,0 +1,91 @@
+.card-sub {
+  font-size: 22rpx;
+  color: #999999;
+  font-weight: 400;
+  margin-left: 8rpx;
+}
+
+.eval-item {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.eval-item:last-child {
+  border-bottom: none;
+}
+
+.eval-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.eval-name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.eval-range {
+  font-size: 22rpx;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.chart-header .card-title {
+  margin-bottom: 0;
+}
+
+.metric-switch {
+  display: flex;
+  background: #fff8f5;
+  border-radius: 24rpx;
+  padding: 4rpx;
+}
+
+.metric-item {
+  padding: 8rpx 28rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.metric-item.active {
+  background: #9575cd;
+  color: #ffffff;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-date {
+  color: #666666;
+  width: 180rpx;
+}
+
+.record-values {
+  flex: 1;
+  display: flex;
+  gap: 20rpx;
+  font-weight: 600;
+  font-size: 26rpx;
+}
+
+.record-delete {
+  color: #ef5350;
+  font-size: 26rpx;
+  padding: 8rpx 0 8rpx 16rpx;
+}

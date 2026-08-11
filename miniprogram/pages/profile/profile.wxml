@@ -1,26 +1,55 @@
 <view class="container">
   <view class="card profile-card" bindtap="goEdit">
     <block wx:if="{{profile}}">
-      <view class="profile-week">{{gestational.label || '未设置'}}</view>
-      <view class="profile-meta">
-        <text>预产期 {{profile.dueDate}}</text>
-        <text> · </text>
-        <text>孕前 {{profile.preWeight}}kg</text>
-      </view>
+      <block wx:if="{{profile.stage === 'pregnant'}}">
+        <view class="profile-week">{{gestational.label || '未设置'}}</view>
+        <view class="profile-meta">
+          <text>预产期 {{profile.dueDate}}</text>
+          <text> · </text>
+          <text>孕前 {{profile.preWeight}}kg</text>
+        </view>
+      </block>
+      <block wx:elif="{{profile.stage === 'postpartum'}}">
+        <view class="profile-week">👶 {{babyAge.label || '宝宝已出生'}}</view>
+        <view class="profile-meta">
+          <text>出生 {{profile.baby.birthDate}}</text>
+          <text wx:if="{{profile.baby.birthWeight}}"> · {{profile.baby.birthWeight}}kg</text>
+          <text wx:if="{{profile.baby.birthHeight}}"> · {{profile.baby.birthHeight}}cm</text>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="profile-week">🌱 备孕中</view>
+        <view class="profile-meta">
+          <text>末次月经 {{profile.lastPeriodDate || '未记录'}}</text>
+          <text> · </text>
+          <text>周期 {{profile.cycleLength || 28}} 天</text>
+        </view>
+      </block>
     </block>
     <block wx:else>
-      <view class="profile-week">设置孕期档案</view>
-      <view class="profile-meta text-muted">点击填写预产期、身高等信息</view>
+      <view class="profile-week">设置我的档案</view>
+      <view class="profile-meta text-muted">点击选择阶段（备孕 / 怀孕）并填写信息</view>
     </block>
   </view>
 
-  <view class="card">
+  <view class="card" wx:if="{{!profile || profile.stage === 'pregnant'}}">
     <view class="card-title">提醒设置</view>
     <view class="setting-row">
       <text>每日胎动提醒</text>
       <switch checked="{{settings.kickReminderEnabled}}" bindchange="toggleReminder" color="#FF8A80" />
     </view>
     <view class="text-muted" wx:if="{{settings.kickReminderEnabled}}">提醒时间 {{settings.kickReminderTime}}</view>
+  </view>
+
+  <view class="card" wx:if="{{profile && profile.stage === 'postpartum'}}">
+    <view class="card-title">提醒设置</view>
+    <view class="setting-row">
+      <text>喂奶间隔提醒</text>
+      <picker mode="selector" range="{{intervalOptions}}" bindchange="onIntervalChange">
+        <view class="interval-picker">{{settings.feedingIntervalHours || 3}} 小时 ▾</view>
+      </picker>
+    </view>
+    <view class="text-muted setting-hint">超过该间隔未喂奶时，首页「记喂养」会高亮提醒</view>
   </view>
 
   <view class="card">

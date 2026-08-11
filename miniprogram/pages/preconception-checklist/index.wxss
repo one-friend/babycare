@@ -1,0 +1,153 @@
+.folate-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.folate-top .card-title {
+  margin-bottom: 4rpx;
+}
+
+.folate-sub {
+  font-size: 22rpx;
+}
+
+.folate-btn {
+  padding: 16rpx 32rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(135deg, #ff8a80, #ffb4a2);
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.folate-btn.done {
+  background: #80cbc4;
+}
+
+.folate-stats {
+  display: flex;
+  align-items: center;
+  gap: 48rpx;
+}
+
+.folate-stat {
+  text-align: center;
+}
+
+.folate-num {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #ff8a80;
+  line-height: 1.1;
+}
+
+.folate-label {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+.folate-week {
+  flex: 1;
+}
+
+.folate-dots {
+  display: flex;
+  justify-content: space-between;
+}
+
+.folate-dot {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background: #f0f0f0;
+}
+
+.folate-dot.active {
+  background: #80cbc4;
+}
+
+.folate-dots-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18rpx;
+  color: #bbbbbb;
+  margin-top: 6rpx;
+}
+
+.progress-card {
+  padding-bottom: 28rpx;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.progress-info .card-title {
+  margin-bottom: 0;
+}
+
+.progress-text {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.progress-bar {
+  height: 16rpx;
+  background: #f5f5f5;
+  border-radius: 8rpx;
+  margin-top: 20rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #81c784, #80cbc4);
+  border-radius: 8rpx;
+  transition: width 0.3s;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.check-item:last-child {
+  border-bottom: none;
+}
+
+.check-box {
+  width: 40rpx;
+  height: 40rpx;
+  border: 2rpx solid #dddddd;
+  border-radius: 10rpx;
+  margin-right: 20rpx;
+  text-align: center;
+  line-height: 38rpx;
+  color: #ffffff;
+  font-size: 26rpx;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.check-item.checked .check-box {
+  background: #81c784;
+  border-color: #81c784;
+}
+
+.check-name {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.check-item.checked .check-name {
+  color: #bbbbbb;
+  text-decoration: line-through;
+}

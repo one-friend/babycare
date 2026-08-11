@@ -1,0 +1,72 @@
+<view class="container">
+  <!-- 今日统计 -->
+  <view class="card today-card">
+    <view class="today-item">
+      <view class="today-num" style="color: #4fc3f7;">{{wetCount}}</view>
+      <view class="today-label">今日尿</view>
+    </view>
+    <view class="today-item">
+      <view class="today-num" style="color: #a1887f;">{{dirtyCount}}</view>
+      <view class="today-label">今日便</view>
+    </view>
+    <view class="today-item">
+      <view class="today-num">{{records.length}}</view>
+      <view class="today-label">总换片</view>
+    </view>
+  </view>
+
+  <!-- 记录 -->
+  <view class="card">
+    <view class="card-title">记一笔</view>
+    <view class="type-grid">
+      <view
+        wx:for="{{types}}"
+        wx:key="key"
+        class="type-item {{selectedType === item.key ? 'active' : ''}}"
+        style="{{selectedType === item.key ? 'border-color: ' + item.color + '; background: ' + item.color + '15;' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectType"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="form-item" wx:if="{{selectedType && selectedType !== 'wet'}}">
+      <text class="form-label">便便性状</text>
+      <view class="option-row">
+        <view
+          wx:for="{{textures}}"
+          wx:key="key"
+          class="option-item {{selectedTexture === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectTexture"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">时间</text>
+      <picker mode="time" value="{{recordTime}}" bindchange="onTimeChange">
+        <view class="form-picker">{{recordTime}}</view>
+      </picker>
+    </view>
+
+    <button class="btn-primary btn-block" bindtap="save">保存</button>
+  </view>
+
+  <!-- 今日记录 -->
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">今日记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record-item">
+      <text class="record-time">{{item.time}}</text>
+      <text class="record-type" style="color: {{item.typeColor}};">{{item.typeLabel}}</text>
+      <text class="record-texture" wx:if="{{item.textureLabel}}">{{item.textureLabel}}</text>
+      <text class="record-delete" data-id="{{item.id}}" bindtap="deleteRecord">删除</text>
+    </view>
+  </view>
+
+  <view class="empty-wrap" wx:if="{{!records.length}}">
+    <view class="empty-icon">🧷</view>
+    <view class="empty-text">今天还没有换片记录</view>
+  </view>
+
+  <view class="disclaimer">新生儿每天 6 次以上小便说明摄入充足；便便性状持续异常请咨询医生。</view>
+</view>

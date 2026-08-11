@@ -1,0 +1,89 @@
+.predict-card {
+  background: rgba(186, 104, 200, 0.08);
+}
+
+.predict-text {
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.predict-date {
+  color: #ba68c8;
+  font-weight: 700;
+}
+
+.hint-card {
+  background: rgba(255, 183, 77, 0.12);
+}
+
+.hint-text {
+  font-size: 26rpx;
+  color: #e65100;
+  line-height: 1.5;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+  margin-bottom: 32rpx;
+}
+
+.result-item {
+  border: 2rpx solid #eeeeee;
+  border-radius: 16rpx;
+  padding: 28rpx 20rpx;
+  text-align: center;
+}
+
+.result-item.active {
+  border-width: 2rpx;
+}
+
+.result-label {
+  font-size: 32rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+
+.result-desc {
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.test-tip {
+  font-size: 22rpx;
+  margin-top: 20rpx;
+  text-align: center;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-main {
+  flex: 1;
+}
+
+.record-date {
+  color: #666666;
+}
+
+.record-result {
+  font-weight: 700;
+  font-size: 30rpx;
+  margin-right: 32rpx;
+}
+
+.record-delete {
+  color: #ef5350;
+  font-size: 26rpx;
+  padding: 8rpx 0 8rpx 16rpx;
+}

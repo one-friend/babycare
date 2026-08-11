@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "生长曲线",
+  "usingComponents": {
+    "mini-chart": "/components/mini-chart/mini-chart"
+  }
+}

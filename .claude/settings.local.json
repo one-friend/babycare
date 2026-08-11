@@ -17,7 +17,10 @@
       "Bash(node --check /Users/hutianqi/babycare/miniprogram/pages/maternal-weight/index.js)",
       "WebFetch(domain:radiopaedia.org)",
       "WebFetch(domain:www.ultrasoundpaedia.com)",
-      "Bash(node *)"
+      "Bash(node *)",
+      "Bash(python3 -c ' *)",
+      "Read(//private/tmp/cycletest/**)",
+      "Bash(sed -i '' \"s/assert\\('BBT 删除（按 id，未命中不删）', storage.getBbt\\(\\).length === 3\\)/assert\\('BBT 删除 upsert 后的记录', storage.getBbt\\(\\).length === 2\\)/\" phase2.js)"
     ]
   }
 }

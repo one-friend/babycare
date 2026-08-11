@@ -1,0 +1,59 @@
+<view class="container">
+  <!-- 进行中 / 开始 -->
+  <view class="card ongoing-card {{ongoing ? 'sleeping' : ''}}">
+    <block wx:if="{{ongoing}}">
+      <view class="ongoing-icon">😴</view>
+      <view class="ongoing-label">宝宝正在睡觉（{{ongoingKind}}）</view>
+      <view class="ongoing-time">{{ongoingText}}</view>
+      <view class="text-muted">{{ongoing.date}} {{ongoing.startTime}} 入睡</view>
+      <button class="btn-primary wake-btn" bindtap="endSleep">☀️ 宝宝醒了</button>
+    </block>
+    <block wx:else>
+      <view class="ongoing-icon">🌙</view>
+      <view class="ongoing-label">宝宝现在没睡</view>
+      <view class="text-muted today-total">今日已睡 {{todayTotalText}}（夜间 {{nightText}} · 小睡 {{napText}}）</view>
+      <button class="btn-primary wake-btn" bindtap="startSleep">😴 宝宝睡着了</button>
+    </block>
+  </view>
+
+  <!-- 手动补录 -->
+  <view class="card">
+    <view class="card-title">补录睡眠</view>
+    <view class="form-item">
+      <text class="form-label">入睡日期</text>
+      <picker mode="date" value="{{manualDate}}" end="{{today}}" data-field="manualDate" bindchange="onDateChange">
+        <view class="form-picker">{{manualDate}}</view>
+      </picker>
+    </view>
+    <view class="form-row">
+      <view class="form-item form-half">
+        <text class="form-label">入睡时间</text>
+        <picker mode="time" value="{{startTime}}" data-field="startTime" bindchange="onDateChange">
+          <view class="form-picker">{{startTime}}</view>
+        </picker>
+      </view>
+      <view class="form-item form-half">
+        <text class="form-label">醒来时间</text>
+        <picker mode="time" value="{{endTime}}" data-field="endTime" bindchange="onDateChange">
+          <view class="form-picker">{{endTime}}</view>
+        </picker>
+      </view>
+    </view>
+    <button class="btn-secondary btn-block" bindtap="saveManual">保存补录</button>
+    <view class="text-muted manual-tip">醒来时间早于入睡时间时，自动按跨天计算</view>
+  </view>
+
+  <!-- 历史 -->
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">历史记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record-item">
+      <view class="record-main">
+        <view class="record-time">{{item.date}} {{item.startTime}} ~ {{item.endTime}}</view>
+        <view class="record-meta text-muted">{{item.kindLabel}} · {{item.durationText}}</view>
+      </view>
+      <text class="record-delete" data-id="{{item.id}}" bindtap="deleteRecord">删除</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">0~3 个月宝宝每天推荐睡眠 14~17 小时，个体有差异，规律最重要。</view>
+</view>

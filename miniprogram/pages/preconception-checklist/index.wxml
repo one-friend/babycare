@@ -1,0 +1,63 @@
+<view class="container">
+  <!-- 叶酸打卡 -->
+  <view class="card folate-card">
+    <view class="folate-top">
+      <view>
+        <view class="card-title">每日叶酸 💊</view>
+        <view class="text-muted folate-sub">400μg/天，孕前 3 个月开始服用</view>
+      </view>
+      <view class="folate-btn {{folateToday ? 'done' : ''}}" bindtap="toggleFolate">
+        {{folateToday ? '✓ 已打卡' : '今日打卡'}}
+      </view>
+    </view>
+    <view class="folate-stats">
+      <view class="folate-stat">
+        <view class="folate-num">{{folateStreak}}</view>
+        <view class="folate-label">连续天数</view>
+      </view>
+      <view class="folate-stat">
+        <view class="folate-num">{{folateTotal}}</view>
+        <view class="folate-label">累计打卡</view>
+      </view>
+      <view class="folate-week">
+        <view class="folate-dots">
+          <view wx:for="{{folateDots}}" wx:key="index" class="folate-dot {{item ? 'active' : ''}}"></view>
+        </view>
+        <view class="folate-dots-labels">
+          <text wx:for="{{weekLabels}}" wx:key="index">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 检查清单进度 -->
+  <view class="card progress-card">
+    <view class="progress-info">
+      <text class="card-title">孕前检查与准备</text>
+      <text class="progress-text">{{checkedCount}}/{{totalCount}} 项 · {{progress}}%</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progress}}%;"></view>
+    </view>
+  </view>
+
+  <!-- 分类清单 -->
+  <view class="card" wx:for="{{categories}}" wx:key="id" wx:for-item="cat" wx:for-index="ci">
+    <view class="card-title">{{cat.name}}</view>
+    <view
+      wx:for="{{cat.items}}"
+      wx:key="id"
+      wx:for-item="item"
+      wx:for-index="ii"
+      class="check-item {{item.checked ? 'checked' : ''}}"
+      data-cat-index="{{ci}}"
+      data-item-index="{{ii}}"
+      bindtap="toggleItem"
+    >
+      <view class="check-box">{{item.checked ? '✓' : ''}}</view>
+      <text class="check-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">检查项目为通用建议，具体请遵医嘱并结合当地医院孕前检查套餐。</view>
+</view>

@@ -1,0 +1,104 @@
+<view class="container">
+  <!-- 今日摘要 -->
+  <view class="card today-card">
+    <view class="today-item">
+      <view class="today-num">{{summary.feedCount || 0}}</view>
+      <view class="today-label">今日喂养</view>
+    </view>
+    <view class="today-item">
+      <view class="today-num">{{summary.breastMin || 0}}<text class="today-unit">分</text></view>
+      <view class="today-label">母乳</view>
+    </view>
+    <view class="today-item">
+      <view class="today-num">{{summary.bottleMl || 0}}<text class="today-unit">ml</text></view>
+      <view class="today-label">瓶喂</view>
+    </view>
+    <view class="today-item">
+      <view class="today-num">{{summary.lastFeedTime || '--:--'}}</view>
+      <view class="today-label">上次喂奶</view>
+    </view>
+  </view>
+
+  <!-- 类型切换 -->
+  <view class="tab-bar">
+    <view class="tab-item {{tab === 'breast' ? 'active' : ''}}" data-tab="breast" bindtap="switchTab">🤱 母乳</view>
+    <view class="tab-item {{tab === 'bottle' ? 'active' : ''}}" data-tab="bottle" bindtap="switchTab">🍼 瓶喂</view>
+    <view class="tab-item {{tab === 'solid' ? 'active' : ''}}" data-tab="solid" bindtap="switchTab">🥣 辅食</view>
+  </view>
+
+  <!-- 母乳计时 -->
+  <view class="card" wx:if="{{tab === 'breast'}}">
+    <view class="timer-row">
+      <view class="timer-side {{runningSide === 'left' ? 'running' : ''}}" data-side="left" bindtap="toggleSide">
+        <view class="timer-label">左侧</view>
+        <view class="timer-num">{{leftText}}</view>
+        <view class="timer-action">{{runningSide === 'left' ? '点击暂停' : '开始'}}</view>
+      </view>
+      <view class="timer-side {{runningSide === 'right' ? 'running' : ''}}" data-side="right" bindtap="toggleSide">
+        <view class="timer-label">右侧</view>
+        <view class="timer-num">{{rightText}}</view>
+        <view class="timer-action">{{runningSide === 'right' ? '点击暂停' : '开始'}}</view>
+      </view>
+    </view>
+    <button class="btn-primary btn-block" bindtap="saveBreast">结束并保存</button>
+    <view class="text-muted timer-tip">点一侧开始计时，换边时点另一侧即可，自动累计</view>
+  </view>
+
+  <!-- 瓶喂 -->
+  <view class="card" wx:if="{{tab === 'bottle'}}">
+    <view class="form-item">
+      <text class="form-label">奶量 (ml)</text>
+      <input class="form-input" type="number" placeholder="如 120" value="{{amountMl}}" data-field="amountMl" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">奶类</text>
+      <view class="option-row">
+        <view
+          wx:for="{{milkTypes}}"
+          wx:key="key"
+          class="option-item {{milkType === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectMilkType"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-item">
+      <text class="form-label">时间</text>
+      <picker mode="time" value="{{bottleTime}}" bindchange="onTimeChange">
+        <view class="form-picker">{{bottleTime}}</view>
+      </picker>
+    </view>
+    <button class="btn-primary btn-block" bindtap="saveBottle">保存</button>
+  </view>
+
+  <!-- 辅食 -->
+  <view class="card" wx:if="{{tab === 'solid'}}">
+    <view class="form-item">
+      <text class="form-label">吃了什么</text>
+      <input class="form-input" placeholder="如 米粉、南瓜泥" value="{{food}}" data-field="food" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">接受度</text>
+      <view class="option-row">
+        <view
+          wx:for="{{reactions}}"
+          wx:key="key"
+          class="option-item {{reaction === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectReaction"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <button class="btn-primary btn-block" bindtap="saveSolid">保存</button>
+  </view>
+
+  <!-- 今日记录 -->
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">今日记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record-item">
+      <text class="record-time">{{item.startTime}}</text>
+      <text class="record-summary">{{item.summary}}</text>
+      <text class="record-delete" data-id="{{item.id}}" bindtap="deleteRecord">删除</text>
+    </view>
+  </view>
+</view>

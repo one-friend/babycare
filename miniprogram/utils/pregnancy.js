@@ -1,5 +1,15 @@
 const { diffDays, addDays, formatDate } = require('./date')
 
+// 人生阶段：备孕 → 孕期 → 产后
+const STAGES = {
+  preconception: '备孕中',
+  pregnant: '怀孕中',
+  postpartum: '已生产'
+}
+
+const DEFAULT_CYCLE_LENGTH = 28
+const DEFAULT_PERIOD_LENGTH = 5
+
 const BABY_SIZE_BY_WEEK = [
   { week: 4, emoji: '🌱', desc: '罂粟种子大小' },
   { week: 8, emoji: '🫐', desc: '蓝莓大小' },
@@ -62,18 +72,34 @@ function getBabySize(weeks) {
   return result
 }
 
-function getDefaultProfile() {
-  const due = addDays(new Date(), 55)
-  return {
-    dueDate: formatDate(due),
-    height: 165,
-    preWeight: 55,
-    province: '北京',
+function getDefaultProfile(stage) {
+  const base = {
+    stage: stage || 'preconception',
     createdAt: formatDate(new Date())
+  }
+  if (base.stage === 'pregnant') {
+    const due = addDays(new Date(), 55)
+    return {
+      ...base,
+      dueDate: formatDate(due),
+      height: 165,
+      preWeight: 55,
+      province: '北京'
+    }
+  }
+  // 默认备孕档案：周期参数取常见值，末次月经留空由用户填写
+  return {
+    ...base,
+    lastPeriodDate: '',
+    cycleLength: DEFAULT_CYCLE_LENGTH,
+    periodLength: DEFAULT_PERIOD_LENGTH
   }
 }
 
 module.exports = {
+  STAGES,
+  DEFAULT_CYCLE_LENGTH,
+  DEFAULT_PERIOD_LENGTH,
   BABY_SIZE_BY_WEEK,
   getLMP,
   getGestationalInfo,

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "基础体温",
+  "usingComponents": {
+    "mini-chart": "/components/mini-chart/mini-chart"
+  }
+}

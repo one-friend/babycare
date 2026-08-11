@@ -1,0 +1,100 @@
+.today-card {
+  display: flex;
+  justify-content: space-around;
+  padding: 28rpx 16rpx;
+}
+
+.today-item {
+  text-align: center;
+}
+
+.today-num {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #ff8a80;
+  line-height: 1.2;
+}
+
+.today-label {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+  margin-bottom: 28rpx;
+}
+
+.type-item {
+  border: 2rpx solid #eeeeee;
+  border-radius: 16rpx;
+  padding: 28rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.option-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.option-item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 12rpx;
+  background: #fff8f5;
+  font-size: 26rpx;
+  color: #666666;
+  border: 2rpx solid transparent;
+}
+
+.option-item.active {
+  color: #ff8a80;
+  border-color: #ff8a80;
+  background: rgba(255, 138, 128, 0.06);
+  font-weight: 600;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-time {
+  color: #999999;
+  font-size: 26rpx;
+  width: 100rpx;
+}
+
+.record-type {
+  font-weight: 600;
+  font-size: 28rpx;
+}
+
+.record-texture {
+  flex: 1;
+  color: #999999;
+  font-size: 24rpx;
+  margin-left: 16rpx;
+}
+
+.record-item .record-delete {
+  margin-left: auto;
+}
+
+.record-delete {
+  color: #ef5350;
+  font-size: 26rpx;
+  padding: 8rpx 0 8rpx 16rpx;
+}

@@ -1,0 +1,49 @@
+<view class="container">
+  <!-- 易孕期提示 -->
+  <view class="card fertile-card" wx:if="{{info.hasData}}">
+    <view class="fertile-row">
+      <text class="fertile-label">💗 本期易孕期</text>
+      <text class="fertile-value">{{fertileText}}</text>
+    </view>
+    <view class="fertile-row">
+      <text class="fertile-label">🥚 排卵日</text>
+      <text class="fertile-value">{{info.ovulationDate}}</text>
+    </view>
+    <view class="fertile-status {{info.isFertileToday ? 'active' : ''}}">
+      {{info.isOvulationToday ? '今天是排卵日，黄金时机！' : info.isFertileToday ? '今天在易孕期内，命中率较高' : '今天不在易孕期，放松心情'}}
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{!info.hasData}}">
+    <view class="empty-wrap">
+      <view class="empty-icon">🗓</view>
+      <view class="empty-text">先到「周期日历」记录月经，即可对照易孕期</view>
+    </view>
+  </view>
+
+  <!-- 记录 -->
+  <view class="card">
+    <view class="card-title">记录同房</view>
+    <view class="form-item">
+      <text class="form-label">日期</text>
+      <picker mode="date" value="{{recordDate}}" end="{{today}}" bindchange="onDateChange">
+        <view class="form-picker">{{recordDate}}</view>
+      </picker>
+    </view>
+    <view wx:if="{{isFertileSelected}}" class="fertile-badge">✨ 该日期在易孕期内</view>
+    <button class="btn-primary btn-block" bindtap="save">保存记录</button>
+  </view>
+
+  <!-- 历史 -->
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">历史记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record-item">
+      <text class="record-date">{{item.date}}</text>
+      <text wx:if="{{item.isOvulationDay}}" class="record-tag ovulation">排卵日</text>
+      <text wx:elif="{{item.inFertile}}" class="record-tag fertile">易孕期</text>
+      <text class="record-delete" data-id="{{item.id}}" data-date="{{item.date}}" bindtap="deleteRecord">删除</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">易孕期按周期推算，存在个体差异。备孕超过 1 年未成功（35 岁以上半年）建议就医咨询。</view>
+</view>

@@ -34,3 +34,42 @@
   border-radius: 16rpx;
   padding: 2rpx 12rpx;
 }
+
+/* 分组 */
+.tool-group {
+  margin-bottom: 32rpx;
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 8rpx 20rpx;
+}
+
+.group-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #333333;
+}
+
+.group-current {
+  font-size: 20rpx;
+  font-weight: 400;
+  color: #ff8a80;
+  background: rgba(255, 138, 128, 0.1);
+  border-radius: 16rpx;
+  padding: 4rpx 14rpx;
+  margin-left: 12rpx;
+}
+
+.group-arrow {
+  font-size: 36rpx;
+  color: #cccccc;
+  transition: transform 0.2s;
+  transform: rotate(0deg);
+}
+
+.group-arrow.open {
+  transform: rotate(90deg);
+}

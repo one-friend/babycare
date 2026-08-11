@@ -1,0 +1,82 @@
+<view class="container">
+  <!-- WHO 评估 -->
+  <view class="card" wx:if="{{evaluations.length}}">
+    <view class="card-title">WHO 生长评估<text class="card-sub">（{{evaluations[0].date}} 测量）</text></view>
+    <view wx:for="{{evaluations}}" wx:key="name" class="eval-item">
+      <view class="eval-head">
+        <text class="eval-name">{{item.name}} {{item.value}}{{item.unit}}</text>
+        <text class="status-tag {{item.status === 'normal' ? 'success' : 'warning'}}">{{item.label}}</text>
+      </view>
+      <view class="eval-range text-muted">{{item.text}}</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{!hasBaby}}">
+    <view class="empty-wrap">
+      <view class="empty-icon">👶</view>
+      <view class="empty-text">先在档案中填写宝宝出生日期，即可获得 WHO 百分位评估</view>
+    </view>
+  </view>
+
+  <!-- 记录 -->
+  <view class="card">
+    <view class="card-title">记录生长数据</view>
+    <view class="form-item">
+      <text class="form-label">测量日期</text>
+      <picker mode="date" value="{{recordDate}}" end="{{today}}" bindchange="onDateChange">
+        <view class="form-picker">{{recordDate}}</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label">体重 (kg)</text>
+      <input class="form-input" type="digit" placeholder="如 7.5" value="{{weight}}" data-field="weight" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">身高 (cm)</text>
+      <input class="form-input" type="digit" placeholder="如 68" value="{{height}}" data-field="height" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">头围 (cm，选填)</text>
+      <input class="form-input" type="digit" placeholder="如 43" value="{{head}}" data-field="head" bindinput="onInput" />
+    </view>
+    <button class="btn-primary btn-block" bindtap="save">{{isUpdate ? '更新当日记录' : '保存'}}</button>
+  </view>
+
+  <!-- 曲线 -->
+  <view class="card" wx:if="{{chartData.length >= 2}}">
+    <view class="chart-header">
+      <view class="card-title">生长曲线</view>
+      <view class="metric-switch">
+        <view class="metric-item {{chartMetric === 'weight' ? 'active' : ''}}" data-metric="weight" bindtap="switchMetric">体重</view>
+        <view class="metric-item {{chartMetric === 'height' ? 'active' : ''}}" data-metric="height" bindtap="switchMetric">身高</view>
+      </view>
+    </view>
+    <mini-chart
+      canvasId="growthChart"
+      data="{{chartData}}"
+      labels="{{chartLabels}}"
+      width="620"
+      height="220"
+      color="#9575CD"
+      fillColor="rgba(149,117,205,0.12)"
+      showAxis="{{true}}"
+      unit="{{chartMetric === 'weight' ? 'kg' : 'cm'}}"
+    />
+  </view>
+
+  <!-- 历史 -->
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">历史记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record-item">
+      <text class="record-date">{{item.date}}</text>
+      <view class="record-values">
+        <text wx:if="{{item.weight}}">{{item.weight}}kg</text>
+        <text wx:if="{{item.height}}">{{item.height}}cm</text>
+        <text wx:if="{{item.head}}">头围{{item.head}}</text>
+      </view>
+      <text class="record-delete" data-id="{{item.id}}" data-date="{{item.date}}" bindtap="deleteRecord">删除</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">生长评估基于 WHO 儿童生长标准（简化版），仅供参考。如持续低于 P3 或高于 P97，建议咨询儿保医生。</view>
+</view>

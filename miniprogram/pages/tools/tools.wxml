@@ -1,16 +1,26 @@
 <view class="container">
-  <view class="tools-grid">
-    <view
-      wx:for="{{tools}}"
-      wx:key="id"
-      class="tool-item"
-      style="border-color: {{item.color}}20; background: {{item.color}}10;"
-      data-path="{{item.path}}"
-      bindtap="goTool"
-    >
-      <view class="tool-icon">{{item.icon}}</view>
-      <view class="tool-name">{{item.name}}</view>
-      <view wx:if="{{item.badge}}" class="tool-badge">{{item.badge}}</view>
+  <view wx:for="{{groups}}" wx:key="id" class="tool-group">
+    <view class="group-header" data-id="{{item.id}}" bindtap="toggleGroup">
+      <view class="group-title">
+        {{item.title}}
+        <text wx:if="{{item.isCurrent}}" class="group-current">当前阶段</text>
+      </view>
+      <view class="group-arrow {{item.expanded ? 'open' : ''}}">›</view>
+    </view>
+    <view class="tools-grid" wx:if="{{item.expanded}}">
+      <view
+        wx:for="{{item.tools}}"
+        wx:for-item="tool"
+        wx:key="id"
+        class="tool-item"
+        style="border-color: {{tool.color}}20; background: {{tool.color}}10;"
+        data-path="{{tool.path}}"
+        bindtap="goTool"
+      >
+        <view class="tool-icon">{{tool.icon}}</view>
+        <view class="tool-name">{{tool.name}}</view>
+        <view wx:if="{{tool.badge}}" class="tool-badge">{{tool.badge}}</view>
+      </view>
     </view>
   </view>
 </view>

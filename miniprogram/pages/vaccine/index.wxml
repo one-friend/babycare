@@ -1,0 +1,49 @@
+<view class="container">
+  <view class="card" wx:if="{{!hasBaby}}">
+    <view class="empty-wrap">
+      <view class="empty-icon">👶</view>
+      <view class="empty-text">先在档案中填写宝宝出生日期，自动生成接种计划</view>
+      <button class="btn-primary" bindtap="goProfile">去填写</button>
+    </view>
+  </view>
+
+  <block wx:if="{{hasBaby}}">
+    <!-- 进度 -->
+    <view class="card progress-card">
+      <view class="progress-info">
+        <text class="card-title">接种进度</text>
+        <text class="progress-text">{{doneCount}}/{{totalCount}} 针</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{totalCount ? doneCount / totalCount * 100 : 0}}%;"></view>
+      </view>
+      <view class="next-text">{{nextText}}</view>
+    </view>
+
+    <!-- 计划列表 -->
+    <view class="card">
+      <view class="card-title">免疫规划时间表</view>
+      <view
+        wx:for="{{items}}"
+        wx:key="id"
+        class="vac-item {{item.status}}"
+        data-id="{{item.id}}"
+        data-status="{{item.status}}"
+        data-name="{{item.name}}"
+        data-dose="{{item.dose}}"
+        bindtap="toggleItem"
+      >
+        <view class="vac-check">{{item.status === 'done' ? '✓' : ''}}</view>
+        <view class="vac-main">
+          <view class="vac-name">{{item.name}}<text class="vac-dose">{{item.dose}}</text></view>
+          <view class="vac-date text-muted">
+            {{item.status === 'done' ? '接种于 ' + item.doneDate : '应种 ' + item.dueDate + '（' + item.ageMonths + ' 月龄）'}}
+          </view>
+        </view>
+        <view class="vac-status status-{{item.status}}">{{item.statusLabel}}</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="disclaimer">本表为国家免疫规划一类疫苗通用程序，各地执行细节可能略有差异，请以社区接种门诊安排为准。</view>
+</view>

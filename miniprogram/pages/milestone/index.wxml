@@ -1,0 +1,33 @@
+<view class="container">
+  <!-- 进度 -->
+  <view class="card progress-card">
+    <view class="progress-top">
+      <view>
+        <view class="card-title">成长里程碑 🌟</view>
+        <view class="text-muted progress-sub" wx:if="{{ageLabel}}">宝宝现在 {{ageLabel}}</view>
+      </view>
+      <view class="progress-count">{{doneCount}}<text class="progress-total">/{{items.length}}</text></view>
+    </view>
+  </view>
+
+  <!-- 里程碑网格 -->
+  <view class="milestone-grid">
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="milestone-item {{item.doneDate ? 'done' : ''}}"
+      data-id="{{item.id}}"
+      data-name="{{item.name}}"
+      data-done="{{!!item.doneDate}}"
+      bindtap="toggleItem"
+    >
+      <view class="milestone-icon">{{item.icon}}</view>
+      <view class="milestone-name">{{item.name}}</view>
+      <view class="milestone-typical">典型 {{item.typical}}</view>
+      <view class="milestone-date" wx:if="{{item.doneDate}}">🎉 {{item.doneDate}}</view>
+      <view class="milestone-date pending" wx:else>待解锁</view>
+    </view>
+  </view>
+
+  <view class="disclaimer">每个宝宝的发育节奏不同，典型月龄仅为统计参考。如多项明显落后，建议咨询儿保医生。</view>
+</view>

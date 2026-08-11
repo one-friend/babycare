@@ -1,5 +1,42 @@
 <view class="container">
-  <view class="card">
+  <!-- 阶段选择 -->
+  <view class="stage-bar">
+    <view
+      wx:for="{{stageOptions}}"
+      wx:key="key"
+      class="stage-item {{profile.stage === item.key ? 'active' : ''}}"
+      data-stage="{{item.key}}"
+      bindtap="onStageChange"
+    >
+      <text class="stage-icon">{{item.icon}}</text>
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- 备孕表单 -->
+  <view class="card" wx:if="{{profile.stage === 'preconception'}}">
+    <view class="form-item">
+      <text class="form-label">末次月经开始日</text>
+      <picker mode="date" value="{{profile.lastPeriodDate}}" end="{{today}}" data-field="lastPeriodDate" bindchange="onDateChange">
+        <view class="form-picker">{{profile.lastPeriodDate || '请选择'}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">周期长度（天，相邻两次月经的间隔）</text>
+      <input class="form-input" type="number" value="{{profile.cycleLength}}" data-field="cycleLength" bindinput="onInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">经期长度（天）</text>
+      <input class="form-input" type="number" value="{{profile.periodLength}}" data-field="periodLength" bindinput="onInput" />
+    </view>
+
+    <view class="text-muted form-hint">填写后首页与周期日历会自动预测排卵日和易孕期</view>
+  </view>
+
+  <!-- 孕期表单 -->
+  <view class="card" wx:elif="{{profile.stage === 'pregnant'}}">
     <view class="form-item">
       <text class="form-label">预产期</text>
       <picker mode="date" value="{{profile.dueDate}}" bindchange="onDueDateChange">
@@ -23,6 +60,41 @@
         <view class="form-picker">{{profile.province || '请选择'}}</view>
       </picker>
     </view>
+  </view>
+
+  <!-- 产后表单（宝宝信息） -->
+  <view class="card" wx:elif="{{profile.stage === 'postpartum'}}">
+    <view class="form-item">
+      <text class="form-label">宝宝出生日期</text>
+      <picker mode="date" value="{{profile.baby.birthDate}}" end="{{today}}" bindchange="onBabyDateChange">
+        <view class="form-picker">{{profile.baby.birthDate || '请选择'}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">宝宝性别</text>
+      <view class="gender-row">
+        <view
+          wx:for="{{genderOptions}}"
+          wx:key="key"
+          class="gender-item {{profile.baby.gender === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onGenderChange"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">出生体重 (kg，选填)</text>
+      <input class="form-input" type="digit" placeholder="如 3.2" value="{{profile.baby.birthWeight}}" data-field="birthWeight" bindinput="onBabyInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">出生身高 (cm，选填)</text>
+      <input class="form-input" type="digit" placeholder="如 50" value="{{profile.baby.birthHeight}}" data-field="birthHeight" bindinput="onBabyInput" />
+    </view>
+
+    <view class="text-muted form-hint">保存后首页切换为喂养模式：喂奶、换尿布、睡眠一键记录</view>
   </view>
 
   <button class="btn-primary btn-block" bindtap="save">保存</button>

@@ -1,0 +1,50 @@
+<view class="container">
+  <!-- 预测对照 -->
+  <view class="card predict-card" wx:if="{{predictedOvulation}}">
+    <text class="predict-text">🥚 按周期预测排卵日：<text class="predict-date">{{predictedOvulation}}</text>，建议在前后 3 天加强检测</text>
+  </view>
+
+  <!-- 智能提示 -->
+  <view class="card hint-card" wx:if="{{hint}}">
+    <text class="hint-text">{{hint}}</text>
+  </view>
+
+  <!-- 记录 -->
+  <view class="card">
+    <view class="card-title">记录本次结果</view>
+    <view class="result-grid">
+      <view
+        wx:for="{{results}}"
+        wx:key="key"
+        class="result-item {{selected === item.key ? 'active' : ''}}"
+        style="{{selected === item.key ? 'border-color: ' + item.color + '; background: ' + item.color + '15;' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectResult"
+      >
+        <view class="result-label" style="color: {{item.color}};">{{item.label}}</view>
+        <view class="result-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <button class="btn-primary btn-block" bindtap="save">保存记录</button>
+    <view class="text-muted test-tip">建议每天固定时间检测（10:00~20:00 最佳），测前 2 小时少喝水</view>
+  </view>
+
+  <!-- 历史 -->
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">历史记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record-item">
+      <view class="record-main">
+        <text class="record-date">{{item.date}} {{item.time}}</text>
+      </view>
+      <text class="record-result" style="color: {{item.color}};">{{item.label}}</text>
+      <text class="record-delete" data-id="{{item.id}}" bindtap="deleteRecord">删除</text>
+    </view>
+  </view>
+
+  <view class="empty-wrap" wx:if="{{!records.length}}">
+    <view class="empty-icon">🧪</view>
+    <view class="empty-text">还没有试纸记录，测完随手记一笔</view>
+  </view>
+
+  <view class="disclaimer">排卵试纸检测 LH 峰值辅助预测排卵，结果仅供参考，请结合医生建议。</view>
+</view>

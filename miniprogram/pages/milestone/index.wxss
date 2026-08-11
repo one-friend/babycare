@@ -1,0 +1,81 @@
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-top .card-title {
+  margin-bottom: 4rpx;
+}
+
+.progress-sub {
+  font-size: 24rpx;
+}
+
+.progress-count {
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #ffa726;
+  line-height: 1;
+}
+
+.progress-total {
+  font-size: 26rpx;
+  color: #999999;
+  font-weight: 400;
+}
+
+.milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+}
+
+.milestone-item {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx 24rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 24rpx rgba(255, 138, 128, 0.08);
+  border: 2rpx solid transparent;
+}
+
+.milestone-item.done {
+  border-color: rgba(255, 167, 38, 0.4);
+  background: rgba(255, 167, 38, 0.06);
+}
+
+.milestone-icon {
+  font-size: 56rpx;
+  margin-bottom: 12rpx;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.milestone-item.done .milestone-icon {
+  filter: none;
+  opacity: 1;
+}
+
+.milestone-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 6rpx;
+}
+
+.milestone-typical {
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.milestone-date {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #f57c00;
+  font-weight: 600;
+}
+
+.milestone-date.pending {
+  color: #cccccc;
+  font-weight: 400;
+}

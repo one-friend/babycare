@@ -15,7 +15,18 @@
     "pages/maternity-leave/index",
     "pages/allowance/index",
     "pages/hospital-bag/index",
-    "pages/nipt/index"
+    "pages/nipt/index",
+    "pages/cycle/index",
+    "pages/bbt/index",
+    "pages/ovulation-test/index",
+    "pages/intercourse/index",
+    "pages/preconception-checklist/index",
+    "pages/feeding/index",
+    "pages/diaper/index",
+    "pages/sleep/index",
+    "pages/growth/index",
+    "pages/vaccine/index",
+    "pages/milestone/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#FF8A80",

@@ -26,6 +26,56 @@
         data-filter="fetal_weight"
         bindtap="setFilter"
       >胎儿</view>
+      <view
+        class="filter-item {{filter === 'period' ? 'active' : ''}}"
+        data-filter="period"
+        bindtap="setFilter"
+      >经期</view>
+      <view
+        class="filter-item {{filter === 'bbt' ? 'active' : ''}}"
+        data-filter="bbt"
+        bindtap="setFilter"
+      >体温</view>
+      <view
+        class="filter-item {{filter === 'ovulation_test' ? 'active' : ''}}"
+        data-filter="ovulation_test"
+        bindtap="setFilter"
+      >试纸</view>
+      <view
+        class="filter-item {{filter === 'intercourse' ? 'active' : ''}}"
+        data-filter="intercourse"
+        bindtap="setFilter"
+      >同房</view>
+      <view
+        class="filter-item {{filter === 'feeding' ? 'active' : ''}}"
+        data-filter="feeding"
+        bindtap="setFilter"
+      >喂养</view>
+      <view
+        class="filter-item {{filter === 'diaper' ? 'active' : ''}}"
+        data-filter="diaper"
+        bindtap="setFilter"
+      >尿布</view>
+      <view
+        class="filter-item {{filter === 'sleep' ? 'active' : ''}}"
+        data-filter="sleep"
+        bindtap="setFilter"
+      >睡眠</view>
+      <view
+        class="filter-item {{filter === 'growth' ? 'active' : ''}}"
+        data-filter="growth"
+        bindtap="setFilter"
+      >生长</view>
+      <view
+        class="filter-item {{filter === 'vaccine' ? 'active' : ''}}"
+        data-filter="vaccine"
+        bindtap="setFilter"
+      >疫苗</view>
+      <view
+        class="filter-item {{filter === 'milestone' ? 'active' : ''}}"
+        data-filter="milestone"
+        bindtap="setFilter"
+      >里程碑</view>
     </scroll-view>
   </view>
 

@@ -1,0 +1,58 @@
+<view class="container">
+  <!-- 双相分析卡片 -->
+  <view class="card analysis-card">
+    <view class="card-title">双相体温分析</view>
+    <view class="analysis-body">
+      <view class="analysis-icon">{{analysis.hasShift ? '🔥' : '🌡'}}</view>
+      <view class="analysis-text">
+        <view class="analysis-message {{analysis.hasShift ? 'text-success' : ''}}">{{analysis.message}}</view>
+        <view wx:if="{{analysis.hasShift}}" class="text-muted analysis-meta">覆盖线 {{analysis.coverline}}℃ · 当前高温 {{analysis.currentHigh}}℃</view>
+      </view>
+    </view>
+    <view class="text-muted analysis-tip">每天晨起未起床前测量口腔体温，数据越连续判断越准</view>
+  </view>
+
+  <!-- 记录 -->
+  <view class="card">
+    <view class="card-title">记录体温</view>
+    <view class="form-item">
+      <text class="form-label">日期</text>
+      <picker mode="date" value="{{recordDate}}" end="{{today}}" bindchange="onDateChange">
+        <view class="form-picker">{{recordDate}}</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label">体温 (℃)</text>
+      <input class="form-input" type="digit" placeholder="如 36.50" value="{{temp}}" bindinput="onInput" />
+    </view>
+    <button class="btn-primary btn-block" bindtap="save">{{isUpdate ? '更新当日体温' : '保存'}}</button>
+  </view>
+
+  <!-- 曲线 -->
+  <view class="card" wx:if="{{chartData.length >= 2}}">
+    <view class="card-title">近 {{chartData.length}} 天曲线</view>
+    <mini-chart
+      canvasId="bbtChart"
+      data="{{chartData}}"
+      labels="{{chartLabels}}"
+      width="620"
+      height="220"
+      color="#FF8A65"
+      fillColor="rgba(255,138,101,0.12)"
+      showAxis="{{true}}"
+      unit="℃"
+    />
+  </view>
+
+  <!-- 历史 -->
+  <view class="card" wx:if="{{records.length}}">
+    <view class="card-title">历史记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record-item">
+      <text class="record-date">{{item.date}}</text>
+      <text class="record-temp {{analysis.hasShift && analysis.coverline && item.temp >= analysis.coverline ? 'high' : ''}}">{{item.temp}} ℃</text>
+      <text class="record-delete" data-id="{{item.id}}" data-date="{{item.date}}" bindtap="deleteRecord">删除</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">双相体温为排卵的辅助判断手段，结果仅供参考。如有备孕困难请及时就医。</view>
+</view>

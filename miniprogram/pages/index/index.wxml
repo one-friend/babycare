@@ -2,11 +2,11 @@
   <!-- 未设置档案：引导页 -->
   <block wx:if="{{!hasProfile}}">
     <view class="welcome-hero">
-      <view class="welcome-badge">孕期助手</view>
-      <view class="welcome-title">你好，准妈妈 🤰</view>
-      <view class="welcome-desc">数胎动、记体重、算产假，一个 App 轻松搞定</view>
-      <button class="btn-primary welcome-btn" bindtap="goProfile">设置孕期档案</button>
-      <view class="welcome-hint">约 30 秒 · 填写预产期即可开始</view>
+      <view class="welcome-badge">母婴助手</view>
+      <view class="welcome-title">你好 👋</view>
+      <view class="welcome-desc">备孕、怀孕到宝宝喂养，一个 App 轻松搞定</view>
+      <button class="btn-primary welcome-btn" bindtap="goProfile">设置我的档案</button>
+      <view class="welcome-hint">约 30 秒 · 选择阶段即可开始</view>
     </view>
 
     <view class="card">
@@ -77,6 +77,114 @@
 
   <!-- 已设置档案：正常首页 -->
   <block wx:else>
+    <!-- 备孕模式 -->
+    <block wx:if="{{stage === 'preconception'}}">
+      <view class="card gestational-card" bindtap="goCycle">
+        <block wx:if="{{cycleInfo.hasData}}">
+          <view class="gestational-top">
+            <view>
+              <view class="gestational-label">周期第 {{cycleInfo.cycleDay}} 天</view>
+              <view class="text-muted">距下次月经约 {{cycleInfo.daysToNextPeriod}} 天</view>
+            </view>
+            <view class="status-tag" style="background: {{cycleInfo.phaseColor}}20; color: {{cycleInfo.phaseColor}};">{{cycleInfo.phaseLabel}}</view>
+          </view>
+          <view class="cycle-banner {{cycleInfo.isFertileToday || cycleInfo.isOvulationToday ? 'fertile' : ''}}">
+            <block wx:if="{{cycleInfo.isOvulationToday}}">🥚 今天是预测排卵日，备孕黄金期！</block>
+            <block wx:elif="{{cycleInfo.isFertileToday}}">💗 当前处于易孕期，好孕概率高</block>
+            <block wx:else>🥚 排卵日 {{cycleInfo.ovulationDate}}<text wx:if="{{cycleInfo.daysToOvulation > 0}}">（{{cycleInfo.daysToOvulation}} 天后）</text></block>
+          </view>
+          <view class="cycle-mini">
+            <view class="cycle-mini-item">
+              <view class="cycle-mini-label">易孕期</view>
+              <view class="cycle-mini-value">{{cycleInfo.fertileStart}} ~ {{cycleInfo.fertileEnd}}</view>
+            </view>
+            <view class="cycle-mini-item">
+              <view class="cycle-mini-label">平均周期</view>
+              <view class="cycle-mini-value">{{cycleInfo.cycleLength}} 天</view>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="gestational-label">开始记录你的周期 🌱</view>
+          <view class="text-muted cycle-empty">记录末次月经后，自动预测排卵日与易孕期</view>
+          <button class="btn-primary welcome-btn" bindtap="goCycle">去记录月经</button>
+        </block>
+      </view>
+
+      <view class="card folate-hint" wx:if="{{folateHint}}" bindtap="goChecklist">
+        <text>💊 今天的叶酸还没打卡，点我去打卡 →</text>
+      </view>
+
+      <view class="card">
+        <view class="card-title">今日快捷</view>
+        <view class="quick-grid">
+          <view
+            wx:for="{{quickActions}}"
+            wx:key="id"
+            class="quick-item {{item.highlight ? 'highlight' : ''}}"
+            data-path="{{item.path}}"
+            data-tab="{{item.tab}}"
+            bindtap="goTool"
+          >
+            <view class="quick-icon">{{item.icon}}</view>
+            <view class="quick-name">{{item.name}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 产后（喂养）模式 -->
+    <block wx:elif="{{stage === 'postpartum'}}">
+      <view class="card gestational-card">
+        <view class="gestational-top">
+          <view>
+            <view class="gestational-label">👶 {{babyAge.label || '宝宝已出生'}}</view>
+            <view class="text-muted">出生 {{baby.birthDate}}</view>
+          </view>
+          <view class="status-tag {{feedOverdue ? 'danger' : 'success'}}">{{feedHint}}</view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">今日快捷</view>
+        <view class="quick-grid">
+          <view
+            wx:for="{{quickActions}}"
+            wx:key="id"
+            class="quick-item {{item.highlight ? 'highlight' : ''}}"
+            data-path="{{item.path}}"
+            data-tab="{{item.tab}}"
+            bindtap="goTool"
+          >
+            <view class="quick-icon">{{item.icon}}</view>
+            <view class="quick-name">{{item.name}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">今日摘要</view>
+        <view class="summary-row">
+          <view class="summary-label">🍼 喂养</view>
+          <view class="summary-value">{{summary.feedCount}} 次</view>
+        </view>
+        <view class="feeding-detail text-muted">
+          母乳 {{summary.breastText || '0 分钟'}} · 瓶喂 {{summary.bottleMl}}ml<text wx:if="{{summary.solidCount}}"> · 辅食 {{summary.solidCount}} 次</text>
+        </view>
+        <view class="summary-row">
+          <view class="summary-label">🧷 尿布</view>
+          <view class="summary-value">{{summary.diaperCount}} 次</view>
+        </view>
+        <view class="feeding-detail text-muted">尿 {{summary.wetCount}} 次 · 便 {{summary.dirtyCount}} 次</view>
+        <view class="summary-row">
+          <view class="summary-label">😴 睡眠</view>
+          <view class="summary-value">{{summary.sleepText || '0 分钟'}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 孕期模式 -->
+    <block wx:else>
     <view class="card gestational-card" bindtap="goProfile">
       <view class="gestational-top">
         <view>
@@ -144,5 +252,10 @@
         <view class="summary-value text-warning">{{weekSummary.contractionCount24h}} 次</view>
       </view>
     </view>
+
+    <view class="card birth-hint" wx:if="{{gestational.daysLeft <= 21}}" bindtap="goProfile">
+      <text>🎉 宝宝已经出生了？点我填写出生信息，切换到喂养模式 →</text>
+    </view>
+    </block>
   </block>
 </view>
