@@ -12,15 +12,15 @@
     <view class="card-subtitle">请对照报告填写，数值可正可负（娱乐用途，不保存任何数据）</view>
     <view class="form-item">
       <text class="form-label">13 号数值</text>
-      <input class="form-input" type="digit" value="{{t13}}" data-field="t13" bindinput="onInput" placeholder="如 0.83 或 -1.25" />
+      <input class="form-input" type="text" value="{{t13}}" data-field="t13" bindinput="onInput" placeholder="如 0.83 或 -1.25" />
     </view>
     <view class="form-item">
       <text class="form-label">18 号数值</text>
-      <input class="form-input" type="digit" value="{{t18}}" data-field="t18" bindinput="onInput" placeholder="如 -0.56" />
+      <input class="form-input" type="text" value="{{t18}}" data-field="t18" bindinput="onInput" placeholder="如 -0.56" />
     </view>
     <view class="form-item">
       <text class="form-label">21 号数值</text>
-      <input class="form-input" type="digit" value="{{t21}}" data-field="t21" bindinput="onInput" placeholder="如 1.02" />
+      <input class="form-input" type="text" value="{{t21}}" data-field="t21" bindinput="onInput" placeholder="如 1.02" />
     </view>
     <button class="btn-primary btn-block" bindtap="guess">开始趣味猜测</button>
     <view class="btn-hint">🎯 准确率约等于抛硬币</view>

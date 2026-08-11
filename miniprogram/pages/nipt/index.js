@@ -15,7 +15,17 @@ Page({
   },
 
   onInput(e) {
-    this.setData({ [e.currentTarget.dataset.field]: e.detail.value })
+    // type=digit 键盘无负号；用 text 后只保留可选前导负号、数字和一位小数点
+    let value = String(e.detail.value || '')
+    value = value.replace(/[^\d.\-]/g, '')
+    const hasMinus = value.indexOf('-') === 0
+    value = value.replace(/-/g, '')
+    if (hasMinus) value = '-' + value
+    const parts = value.split('.')
+    if (parts.length > 2) {
+      value = parts[0] + '.' + parts.slice(1).join('')
+    }
+    this.setData({ [e.currentTarget.dataset.field]: value })
   },
 
   guess() {
