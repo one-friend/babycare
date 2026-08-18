@@ -18,7 +18,7 @@
 ## 快速开始
 
 1. 安装 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
-2. 打开本项目根目录 `/Users/hutianqi/babycare`
+2. 打开本项目根目录
 3. 在 `project.config.json` 中填入你的 AppID（或使用测试号）
 4. 编译运行
 
