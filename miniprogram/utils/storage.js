@@ -1,3 +1,5 @@
+const sync = require('./sync')
+
 const KEYS = {
   PROFILE: 'bc_profile',
   KICKS: 'bc_kicks',
@@ -63,6 +65,7 @@ function getProfile() {
 
 function saveProfile(profile) {
   set(KEYS.PROFILE, profile)
+  sync.enqueueUpsert(KEYS.PROFILE, profile)
 }
 
 function getList(key) {
@@ -78,6 +81,7 @@ function saveKick(record) {
   const list = getKicks()
   list.unshift(record)
   set(KEYS.KICKS, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.KICKS, record)
   return record
 }
 
@@ -89,6 +93,7 @@ function saveContractionSession(session) {
   const list = getContractions()
   list.unshift(session)
   set(KEYS.CONTRACTIONS, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.CONTRACTIONS, session)
   return session
 }
 
@@ -106,12 +111,16 @@ function saveMaternalWeight(record) {
   }
   list.sort((a, b) => (a.date < b.date ? 1 : -1))
   set(KEYS.MATERNAL_WEIGHTS, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.MATERNAL_WEIGHTS, record)
   return record
 }
 
 function deleteMaternalWeight(id) {
-  const list = getMaternalWeights().filter((item) => item.id !== id)
-  set(KEYS.MATERNAL_WEIGHTS, list)
+  const list = getMaternalWeights()
+  const target = list.find((item) => item.id === id)
+  set(KEYS.MATERNAL_WEIGHTS, list.filter((item) => item.id !== id))
+  // 云端按 date 唯一,删除需传日期
+  if (target) sync.enqueueRemove(KEYS.MATERNAL_WEIGHTS, target.date)
 }
 
 function getFetalWeights() {
@@ -122,6 +131,7 @@ function saveFetalWeight(record) {
   const list = getFetalWeights()
   list.unshift(record)
   set(KEYS.FETAL_WEIGHTS, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.FETAL_WEIGHTS, record)
   return record
 }
 
@@ -131,6 +141,7 @@ function getHospitalBag() {
 
 function saveHospitalBag(data) {
   set(KEYS.HOSPITAL_BAG, data)
+  sync.enqueueUpsert(KEYS.HOSPITAL_BAG, data)
 }
 
 function getSettings() {
@@ -143,6 +154,7 @@ function getSettings() {
 
 function saveSettings(settings) {
   set(KEYS.SETTINGS, settings)
+  sync.enqueueUpsert(KEYS.SETTINGS, settings)
 }
 
 function getMaternityLeaveConfig() {
@@ -151,6 +163,7 @@ function getMaternityLeaveConfig() {
 
 function saveMaternityLeaveConfig(config) {
   set(KEYS.MATERNITY_LEAVE, config)
+  sync.enqueueUpsert(KEYS.MATERNITY_LEAVE, config)
 }
 
 // ---------- 备孕：月经周期 ----------
@@ -169,12 +182,14 @@ function saveCycle(record) {
   }
   list.sort((a, b) => (a.startDate < b.startDate ? 1 : -1))
   set(KEYS.CYCLES, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.CYCLES, record)
   return record
 }
 
 function deleteCycle(id) {
   const list = getCycles().filter((item) => item.id !== id)
   set(KEYS.CYCLES, list)
+  sync.enqueueRemove(KEYS.CYCLES, id)
 }
 
 // ---------- 备孕：基础体温 ----------
@@ -194,12 +209,15 @@ function saveBbt(record) {
   }
   list.sort((a, b) => (a.date < b.date ? 1 : -1))
   set(KEYS.BBT, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.BBT, record)
   return record
 }
 
 function deleteBbt(id) {
-  const list = getBbt().filter((item) => item.id !== id)
-  set(KEYS.BBT, list)
+  const list = getBbt()
+  const target = list.find((item) => item.id === id)
+  set(KEYS.BBT, list.filter((item) => item.id !== id))
+  if (target) sync.enqueueRemove(KEYS.BBT, target.date)
 }
 
 // ---------- 备孕：排卵试纸 ----------
@@ -213,12 +231,14 @@ function saveOvulationTest(record) {
   list.unshift(record)
   list.sort((a, b) => (`${a.date} ${a.time}` < `${b.date} ${b.time}` ? 1 : -1))
   set(KEYS.OVULATION_TESTS, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.OVULATION_TESTS, record)
   return record
 }
 
 function deleteOvulationTest(id) {
   const list = getOvulationTests().filter((item) => item.id !== id)
   set(KEYS.OVULATION_TESTS, list)
+  sync.enqueueRemove(KEYS.OVULATION_TESTS, id)
 }
 
 // ---------- 备孕：同房记录 ----------
@@ -238,12 +258,15 @@ function saveIntercourse(record) {
   }
   list.sort((a, b) => (a.date < b.date ? 1 : -1))
   set(KEYS.INTERCOURSE, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.INTERCOURSE, record)
   return record
 }
 
 function deleteIntercourse(id) {
-  const list = getIntercourse().filter((item) => item.id !== id)
-  set(KEYS.INTERCOURSE, list)
+  const list = getIntercourse()
+  const target = list.find((item) => item.id === id)
+  set(KEYS.INTERCOURSE, list.filter((item) => item.id !== id))
+  if (target) sync.enqueueRemove(KEYS.INTERCOURSE, target.date)
 }
 
 // ---------- 备孕：清单（叶酸打卡 + 孕前检查） ----------
@@ -254,6 +277,7 @@ function getPreconception() {
 
 function savePreconception(data) {
   set(KEYS.PRECONCEPTION, data)
+  sync.enqueueUpsert(KEYS.PRECONCEPTION, data)
 }
 
 // ---------- 喂养模块 ----------
@@ -280,11 +304,13 @@ function saveFeeding(record) {
     list.unshift(record)
   }
   set(KEYS.FEEDINGS, trimList(sortByDateTimeDesc(list, 'startTime'), MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.FEEDINGS, record)
   return record
 }
 
 function deleteFeeding(id) {
   set(KEYS.FEEDINGS, getFeedings().filter((item) => item.id !== id))
+  sync.enqueueRemove(KEYS.FEEDINGS, id)
 }
 
 function getDiapers() {
@@ -300,11 +326,13 @@ function saveDiaper(record) {
     list.unshift(record)
   }
   set(KEYS.DIAPERS, trimList(sortByDateTimeDesc(list, 'time'), MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.DIAPERS, record)
   return record
 }
 
 function deleteDiaper(id) {
   set(KEYS.DIAPERS, getDiapers().filter((item) => item.id !== id))
+  sync.enqueueRemove(KEYS.DIAPERS, id)
 }
 
 function getSleeps() {
@@ -320,11 +348,13 @@ function saveSleep(record) {
     list.unshift(record)
   }
   set(KEYS.SLEEPS, trimList(sortByDateTimeDesc(list, 'startTime'), MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.SLEEPS, record)
   return record
 }
 
 function deleteSleep(id) {
   set(KEYS.SLEEPS, getSleeps().filter((item) => item.id !== id))
+  sync.enqueueRemove(KEYS.SLEEPS, id)
 }
 
 // ---------- 生长记录 ----------
@@ -344,11 +374,15 @@ function saveGrowth(record) {
   }
   list.sort((a, b) => (a.date < b.date ? 1 : -1))
   set(KEYS.GROWTH, trimList(list, MAX_RECORDS))
+  sync.enqueueUpsert(KEYS.GROWTH, record)
   return record
 }
 
 function deleteGrowth(id) {
-  set(KEYS.GROWTH, getGrowth().filter((item) => item.id !== id))
+  const list = getGrowth()
+  const target = list.find((item) => item.id === id)
+  set(KEYS.GROWTH, list.filter((item) => item.id !== id))
+  if (target) sync.enqueueRemove(KEYS.GROWTH, target.date)
 }
 
 // ---------- 疫苗接种打卡（{ records: { scheduleId: 'YYYY-MM-DD' } }） ----------
@@ -359,6 +393,7 @@ function getVaccines() {
 
 function saveVaccines(data) {
   set(KEYS.VACCINES, data)
+  sync.enqueueUpsert(KEYS.VACCINES, data)
 }
 
 // ---------- 里程碑打卡（{ records: { milestoneId: 'YYYY-MM-DD' } }） ----------
@@ -369,10 +404,98 @@ function getMilestones() {
 
 function saveMilestones(data) {
   set(KEYS.MILESTONES, data)
+  sync.enqueueUpsert(KEYS.MILESTONES, data)
 }
 
 function clearAllData() {
   Object.values(KEYS).forEach((key) => wx.removeStorageSync(key))
+  sync.clearAll()
+}
+
+// ---------- 云端数据合并(换设备/重装后恢复) ----------
+// 合并原则:本地有待同步修改的记录以本地为准,其余取并集
+
+function dateDesc(a, b) {
+  return a.date < b.date ? 1 : -1
+}
+
+function dateTimeDesc(timeField) {
+  return (a, b) => {
+    const ka = `${a.date} ${a[timeField] || '00:00'}`
+    const kb = `${b.date} ${b[timeField] || '00:00'}`
+    return ka < kb ? 1 : -1
+  }
+}
+
+const LIST_MERGE_META = {
+  [KEYS.KICKS]: { unique: 'id', sorter: dateTimeDesc('startTime') },
+  [KEYS.CONTRACTIONS]: { unique: 'id', sorter: dateDesc },
+  [KEYS.MATERNAL_WEIGHTS]: { unique: 'date', sorter: dateDesc },
+  [KEYS.FETAL_WEIGHTS]: { unique: 'id', sorter: dateDesc },
+  [KEYS.CYCLES]: { unique: 'id', sorter: (a, b) => (a.startDate < b.startDate ? 1 : -1) },
+  [KEYS.BBT]: { unique: 'date', sorter: dateDesc },
+  [KEYS.OVULATION_TESTS]: { unique: 'id', sorter: dateTimeDesc('time') },
+  [KEYS.INTERCOURSE]: { unique: 'date', sorter: dateDesc },
+  [KEYS.FEEDINGS]: { unique: 'id', sorter: dateTimeDesc('startTime') },
+  [KEYS.DIAPERS]: { unique: 'id', sorter: dateTimeDesc('time') },
+  [KEYS.SLEEPS]: { unique: 'id', sorter: dateTimeDesc('startTime') },
+  [KEYS.GROWTH]: { unique: 'date', sorter: dateDesc }
+}
+
+function mergeList(key, unique, sorter, cloudList) {
+  const local = getList(key)
+  const pending = sync.getPendingValues(key)
+  const map = new Map()
+  cloudList.forEach((record) => {
+    const value = record[unique]
+    // 待同步的记录以本地为准,跳过云端版本
+    if (value !== undefined && !pending.has(value)) map.set(value, record)
+  })
+  local.forEach((record) => {
+    map.set(record[unique], record)
+  })
+  const merged = sorter ? [...map.values()].sort(sorter) : [...map.values()]
+  set(key, trimList(merged, MAX_RECORDS))
+}
+
+function mergeSingleton(key, cloudData) {
+  // 本地有待同步修改时以本地为准
+  if (sync.getPendingValues(key).size) return
+  const local = get(key, null)
+  if (local === null && cloudData !== undefined && cloudData !== null) {
+    set(key, cloudData)
+  }
+}
+
+function mergeAll(cloud) {
+  Object.keys(LIST_MERGE_META).forEach((key) => {
+    const cloudList = cloud.lists[key]
+    if (Array.isArray(cloudList) && cloudList.length) {
+      const { unique, sorter } = LIST_MERGE_META[key]
+      mergeList(key, unique, sorter, cloudList)
+    }
+  })
+  sync.SINGLETON_TYPES.forEach(({ key, type }) => {
+    mergeSingleton(key, cloud.singles[type])
+  })
+}
+
+// 先把本地待同步的修改推送到云端,再拉取云端全量数据合并到本地
+// 返回 Promise<boolean>:是否成功完成一次云端往返
+function syncFromCloud() {
+  if (!sync.isAvailable()) return Promise.resolve(false)
+  return sync
+    .flush()
+    .then(() => sync.fetchAll())
+    .then((cloud) => {
+      if (!cloud) return false
+      mergeAll(cloud)
+      return true
+    })
+    .catch((e) => {
+      console.error('云端同步失败', e)
+      return false
+    })
 }
 
 module.exports = {
@@ -425,5 +548,6 @@ module.exports = {
   saveVaccines,
   getMilestones,
   saveMilestones,
-  clearAllData
+  clearAllData,
+  syncFromCloud
 }
