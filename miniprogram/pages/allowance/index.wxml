@@ -2,12 +2,12 @@
   <view class="card">
     <view class="form-item">
       <text class="form-label">月平均工资 / 社保基数 (元)</text>
-      <input class="form-input" type="digit" value="{{monthlySalary}}" data-field="monthlySalary" bindinput="onInput" placeholder="如 12000" />
+      <input class="form-input" type="digit" value="{{monthlySalary}}" data-field="monthlySalary" bindinput="onInput" placeholder="如 12000" placeholder-class="form-placeholder" />
     </view>
 
     <view class="form-item">
       <text class="form-label">产假天数</text>
-      <input class="form-input" type="number" value="{{leaveDays}}" bindinput="onLeaveDaysInput" />
+      <input class="form-input" type="number" value="{{leaveDays}}" bindinput="onLeaveDaysInput" placeholder-class="form-placeholder" />
       <view class="text-muted">可从产假计算器自动带入</view>
     </view>
 
@@ -16,9 +16,10 @@
       <picker mode="selector" range="{{modes}}" value="{{modeIndex}}" bindchange="onModeChange">
         <view class="form-picker">{{modes[modeIndex]}}</view>
       </picker>
+      <view class="form-hint">按单位月平均工资使用 ÷30 口径；按本人社保基数使用 ÷21.75 口径（部分地区适用），实际以当地社保核算为准</view>
     </view>
 
-    <button class="btn-primary btn-block" bindtap="calculate">计算津贴</button>
+    <button class="btn-primary btn-block" bindtap="calculate" hover-class="button-hover">计算津贴</button>
   </view>
 
   <view class="card result-card" wx:if="{{result}}">

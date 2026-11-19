@@ -1,15 +1,24 @@
+const { FEATURES } = require('../../utils/features')
 const storage = require('../../utils/storage')
 const { getCycleInfo } = require('../../utils/cycle')
 const { formatDate, formatTime } = require('../../utils/date')
 
 const RESULTS = [
-  { key: 'negative', label: '阴性', desc: '未到排卵期', color: '#9E9E9E' },
-  { key: 'weak', label: '弱阳', desc: 'LH 上升中', color: '#FFB74D' },
-  { key: 'strong', label: '强阳', desc: '24~48h 内排卵', color: '#EF5350' },
-  { key: 'fading', label: '转弱', desc: '可能已排卵', color: '#80CBC4' }
+  { key: 'negative', label: '阴性', desc: '未到排卵期', color: '#93A39A' },
+  { key: 'weak', label: '弱阳', desc: 'LH 上升中', color: '#D3905E' },
+  { key: 'strong', label: '强阳', desc: '24~48h 内排卵', color: '#C45B53' },
+  { key: 'fading', label: '转弱', desc: '可能已排卵', color: '#6E9E8B' }
 ]
 
 Page({
+  onLoad() {
+    // 备孕入口暂不开放：即使通过历史记录/直接路径进入也引导回工具页
+    if (!FEATURES.preconception) {
+      wx.showToast({ title: '备孕功能暂未开放', icon: 'none' })
+      setTimeout(() => wx.switchTab({ url: '/pages/tools/tools' }), 600)
+    }
+  },
+
   data: {
     today: '',
     results: RESULTS,
@@ -75,7 +84,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: '确定删除这条试纸记录吗？',
-      confirmColor: '#EF5350',
+      confirmColor: '#C45B53',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteOvulationTest(id)

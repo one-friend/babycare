@@ -22,30 +22,11 @@
         bindtap="setFilter"
       >体重</view>
       <view
+        wx:if="{{showFetalWeightFilter}}"
         class="filter-item {{filter === 'fetal_weight' ? 'active' : ''}}"
         data-filter="fetal_weight"
         bindtap="setFilter"
       >胎儿</view>
-      <view
-        class="filter-item {{filter === 'period' ? 'active' : ''}}"
-        data-filter="period"
-        bindtap="setFilter"
-      >经期</view>
-      <view
-        class="filter-item {{filter === 'bbt' ? 'active' : ''}}"
-        data-filter="bbt"
-        bindtap="setFilter"
-      >体温</view>
-      <view
-        class="filter-item {{filter === 'ovulation_test' ? 'active' : ''}}"
-        data-filter="ovulation_test"
-        bindtap="setFilter"
-      >试纸</view>
-      <view
-        class="filter-item {{filter === 'intercourse' ? 'active' : ''}}"
-        data-filter="intercourse"
-        bindtap="setFilter"
-      >同房</view>
       <view
         class="filter-item {{filter === 'feeding' ? 'active' : ''}}"
         data-filter="feeding"
@@ -82,9 +63,7 @@
   <block wx:if="{{!filteredItems.length}}">
     <view class="empty-wrap">
       <view class="empty-card">
-        <view class="empty-icon-ring">
-          <text class="empty-icon">📝</text>
-        </view>
+        <image class="empty-illustration" src="/assets/illustrations/empty-nest.jpg" mode="aspectFill" />
         <view class="empty-title">还没有记录</view>
         <view class="empty-desc" wx:if="{{emptyHint}}">{{emptyHint}}</view>
         <view class="empty-desc" wx:elif="{{!hasProfile}}">设置档案后可按孕周追踪，也可以先体验数胎动</view>

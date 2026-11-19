@@ -1,10 +1,12 @@
 const storage = require('../../utils/storage')
+const prefs = require('../../utils/prefs')
+const { getTodaySummary } = require('../../utils/baby')
 const { formatDate, formatTime } = require('../../utils/date')
 
 const DIAPER_TYPES = [
-  { key: 'wet', label: '💧 尿了', color: '#4FC3F7' },
-  { key: 'dirty', label: '💩 便便', color: '#A1887F' },
-  { key: 'both', label: '💧💩 混合', color: '#FFB74D' }
+  { key: 'wet', label: '💧 尿了', color: '#7C93B8' },
+  { key: 'dirty', label: '💩 便便', color: '#B79B6E' },
+  { key: 'both', label: '💧💩 混合', color: '#D3905E' }
 ]
 
 const TEXTURES = [
@@ -24,17 +26,26 @@ Page({
     recordTime: '',
     records: [],
     wetCount: 0,
-    dirtyCount: 0,
-    textureHint: ''
+    dirtyCount: 0
   },
 
+  _prefsLoaded: false,
+  _timeTouched: false,
+
   onShow() {
+    // 首次进入按上次用法预填，连记两笔不必重选；同一实例再次 onShow 保留当前选择
+    if (!this._prefsLoaded) {
+      const diaper = prefs.getLastUsed().diaper
+      this.setData({ selectedType: diaper.type, selectedTexture: diaper.texture })
+      this._prefsLoaded = true
+    }
     this.loadRecords()
   },
 
   loadRecords() {
     const today = formatDate(new Date())
-    const records = storage.getDiapers()
+    const all = storage.getDiapers()
+    const records = all
       .filter((d) => d.date === today)
       .map((d) => {
         const type = DIAPER_TYPES.find((t) => t.key === d.type) || DIAPER_TYPES[0]
@@ -45,25 +56,31 @@ Page({
           textureLabel: d.type !== 'wet' && texture ? texture.label : ''
         })
       })
+    // 湿 / 便口径与首页、今日明细共用同一处统计
+    const stats = getTodaySummary([], all, [], today)
     this.setData({
       today,
       records,
-      wetCount: records.filter((d) => d.type === 'wet' || d.type === 'both').length,
-      dirtyCount: records.filter((d) => d.type === 'dirty' || d.type === 'both').length,
-      recordTime: formatTime(new Date()),
-      selectedType: ''
+      wetCount: stats.wetCount,
+      dirtyCount: stats.dirtyCount,
+      recordTime: this._timeTouched ? this.data.recordTime : formatTime(new Date())
     })
   },
 
   selectType(e) {
-    this.setData({ selectedType: e.currentTarget.dataset.key })
+    const type = e.currentTarget.dataset.key
+    this.setData({ selectedType: type })
+    prefs.updateLastUsed({ diaper: { type } })
   },
 
   selectTexture(e) {
-    this.setData({ selectedTexture: e.currentTarget.dataset.key })
+    const texture = e.currentTarget.dataset.key
+    this.setData({ selectedTexture: texture })
+    prefs.updateLastUsed({ diaper: { texture } })
   },
 
   onTimeChange(e) {
+    this._timeTouched = true
     this.setData({ recordTime: e.detail.value })
   },
 
@@ -90,6 +107,8 @@ Page({
     } else {
       wx.showToast({ title: '已记录' })
     }
+    prefs.updateLastUsed({ diaper: { type: selectedType, texture: selectedTexture } })
+    this._timeTouched = false
     this.loadRecords()
   },
 
@@ -98,7 +117,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: '确定删除这条尿布记录吗？',
-      confirmColor: '#EF5350',
+      confirmColor: '#C45B53',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteDiaper(id)

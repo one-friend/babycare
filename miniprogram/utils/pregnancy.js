@@ -1,4 +1,4 @@
-const { diffDays, addDays, formatDate } = require('./date')
+const { diffDays, addDays, formatDate, parseDate, parseDateTime } = require('./date')
 
 // 人生阶段：备孕 → 孕期 → 产后
 const STAGES = {
@@ -25,7 +25,9 @@ const BABY_SIZE_BY_WEEK = [
 
 function getLMP(dueDate) {
   if (!dueDate) return null
-  return addDays(dueDate, -280)
+  const base = dueDate instanceof Date ? dueDate : (parseDate(dueDate) || parseDateTime(dueDate))
+  if (!base) return null
+  return addDays(base, -280)
 }
 
 function getGestationalInfo(dueDate, today) {
@@ -78,10 +80,10 @@ function getDefaultProfile(stage) {
     createdAt: formatDate(new Date())
   }
   if (base.stage === 'pregnant') {
-    const due = addDays(new Date(), 55)
+    // 预产期必须由用户填写，不预置虚构日期（否则首页会凭空显示孕周）
     return {
       ...base,
-      dueDate: formatDate(due),
+      dueDate: '',
       height: 165,
       preWeight: 55,
       province: '北京'

@@ -12,5 +12,5 @@
 
   <view class="disclaimer">胎动监测仅供参考，如有异常请及时就医。</view>
 
-  <button class="btn-primary btn-block" bindtap="save">保存记录</button>
+  <button class="btn-primary btn-block" bindtap="save" hover-class="button-hover">保存记录</button>
 </view>

@@ -1,4 +1,11 @@
 <view class="container">
+  <!-- 今日统计常驻，不随「正在睡 / 没睡」分支消失；无记录不摆 0 值 -->
+  <view class="card" wx:if="{{todayTotalMin > 0 || ongoing}}">
+    <view class="card-title">今日睡眠</view>
+    <view class="text-muted" wx:if="{{todayTotalMin > 0}}">已睡 {{todayTotalText}} · {{sleepCount}} 段（夜间 {{nightText}} · 小睡 {{napText}}）</view>
+    <view class="text-muted" wx:if="{{ongoing}}">进行中的一段 {{ongoingText}}</view>
+  </view>
+
   <!-- 进行中 / 开始 -->
   <view class="card ongoing-card {{ongoing ? 'sleeping' : ''}}">
     <block wx:if="{{ongoing}}">
@@ -6,13 +13,12 @@
       <view class="ongoing-label">宝宝正在睡觉（{{ongoingKind}}）</view>
       <view class="ongoing-time">{{ongoingText}}</view>
       <view class="text-muted">{{ongoing.date}} {{ongoing.startTime}} 入睡</view>
-      <button class="btn-primary wake-btn" bindtap="endSleep">☀️ 宝宝醒了</button>
+      <button class="btn-primary wake-btn" bindtap="endSleep" hover-class="button-hover">☀️ 宝宝醒了</button>
     </block>
     <block wx:else>
       <view class="ongoing-icon">🌙</view>
       <view class="ongoing-label">宝宝现在没睡</view>
-      <view class="text-muted today-total">今日已睡 {{todayTotalText}}（夜间 {{nightText}} · 小睡 {{napText}}）</view>
-      <button class="btn-primary wake-btn" bindtap="startSleep">😴 宝宝睡着了</button>
+      <button class="btn-primary wake-btn" bindtap="startSleep" hover-class="button-hover">😴 宝宝睡着了</button>
     </block>
   </view>
 
@@ -39,7 +45,7 @@
         </picker>
       </view>
     </view>
-    <button class="btn-secondary btn-block" bindtap="saveManual">保存补录</button>
+    <button class="btn-secondary btn-block" bindtap="saveManual" hover-class="button-hover">保存补录</button>
     <view class="text-muted manual-tip">醒来时间早于入睡时间时，自动按跨天计算</view>
   </view>
 

@@ -1,10 +1,12 @@
 {
+  "cloud": true,
   "pages": [
     "pages/index/index",
     "pages/tools/tools",
     "pages/timeline/timeline",
     "pages/profile/profile",
     "pages/profile/edit",
+    "pages/family/index",
     "pages/kick/index",
     "pages/kick/session",
     "pages/kick/result",
@@ -29,17 +31,17 @@
     "pages/milestone/index"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#FF8A80",
-    "navigationBarTitleText": "母婴助手",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#FFF8F5",
+    "navigationBarBackgroundColor": "#F4F7F2",
+    "navigationBarTitleText": "慢慢记",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4F7F2",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#FF8A80",
+    "color": "#93A39A",
+    "selectedColor": "#3C7A66",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",

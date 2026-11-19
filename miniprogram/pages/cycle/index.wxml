@@ -43,8 +43,8 @@
   <view class="card">
     <view class="card-title">记录月经</view>
     <view class="quick-row">
-      <button wx:if="{{!periodOngoing}}" class="btn-primary quick-btn" bindtap="markPeriodStart">🩸 今天月经来了</button>
-      <button wx:else class="btn-primary quick-btn" bindtap="markPeriodEnd">今天月经结束</button>
+      <button wx:if="{{!periodOngoing}}" class="btn-primary quick-btn" bindtap="markPeriodStart" hover-class="button-hover">🩸 今天月经来了</button>
+      <button wx:else class="btn-primary quick-btn" bindtap="markPeriodEnd" hover-class="button-hover">今天月经结束</button>
     </view>
     <view class="form-item">
       <text class="form-label">开始日期</text>
@@ -58,7 +58,7 @@
         <view class="form-picker">{{endDate || '未结束 / 暂不填'}}</view>
       </picker>
     </view>
-    <button class="btn-secondary btn-block" bindtap="savePeriod">补录 / 修改经期</button>
+    <button class="btn-secondary btn-block" bindtap="savePeriod" hover-class="button-hover">补录 / 修改经期</button>
   </view>
 
   <!-- 月历 -->
@@ -107,7 +107,7 @@
   <view class="card pregnant-card">
     <view class="pregnant-title">🎉 好消息来了？</view>
     <view class="text-muted pregnant-desc">确认怀孕后，按末次月经自动推算预产期，无缝切换到孕期模式</view>
-    <button class="btn-primary btn-block" bindtap="confirmPregnant">确认怀孕，进入孕期模式</button>
+    <button class="btn-primary btn-block" bindtap="confirmPregnant" hover-class="button-hover">确认怀孕，进入孕期模式</button>
     <view class="text-muted pregnant-profile" bindtap="goProfile">修改周期参数（周期长度 / 末次月经）→</view>
   </view>
 </view>

@@ -1,13 +1,13 @@
 <view class="container">
   <view class="card progress-card">
     <view class="progress-row">
-      <progress-ring progress="{{progress}}" size="160" color="#A1887F">
+      <progress-ring progress="{{progress}}" size="160" color="#5B6D64">
         <text class="progress-num">{{progress}}%</text>
       </progress-ring>
       <view>
         <view class="progress-title">准备进度</view>
         <view class="progress-desc">已备 {{checkedCount}} / {{totalCount}} 项</view>
-        <button class="btn-secondary share-btn" open-type="share">分享给家人</button>
+        <button class="btn-secondary share-btn" open-type="share" hover-class="button-hover">分享给家人</button>
       </view>
     </view>
   </view>
@@ -32,8 +32,17 @@
         <view class="bag-name">{{bagItem.name}}</view>
         <view class="bag-qty">{{bagItem.quantity}}</view>
       </view>
+      <view
+        wx:if="{{bagItem.custom}}"
+        class="bag-delete"
+        data-id="{{bagItem.id}}"
+        data-item-id="{{bagItem.id}}"
+        data-cat-index="{{catIndex}}"
+        data-item-index="{{itemIndex}}"
+        catchtap="deleteCustomItem"
+      >×</view>
     </view>
   </view>
 
-  <button class="btn-secondary btn-block" bindtap="resetTemplate">重置为默认模板</button>
+  <button class="btn-secondary btn-block" bindtap="resetTemplate" hover-class="button-hover">重置为默认模板</button>
 </view>

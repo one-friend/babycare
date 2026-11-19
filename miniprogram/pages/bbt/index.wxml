@@ -23,9 +23,9 @@
     </view>
     <view class="form-item">
       <text class="form-label">体温 (℃)</text>
-      <input class="form-input" type="digit" placeholder="如 36.50" value="{{temp}}" bindinput="onInput" />
+      <input class="form-input" type="digit" placeholder="如 36.50" value="{{temp}}" bindinput="onInput" placeholder-class="form-placeholder" />
     </view>
-    <button class="btn-primary btn-block" bindtap="save">{{isUpdate ? '更新当日体温' : '保存'}}</button>
+    <button class="btn-primary btn-block" bindtap="save" hover-class="button-hover">{{isUpdate ? '更新当日体温' : '保存'}}</button>
   </view>
 
   <!-- 曲线 -->
@@ -37,8 +37,8 @@
       labels="{{chartLabels}}"
       width="620"
       height="220"
-      color="#FF8A65"
-      fillColor="rgba(255,138,101,0.12)"
+      color="#D3905E"
+      fillColor="rgba(211, 144, 94,0.12)"
       showAxis="{{true}}"
       unit="℃"
     />

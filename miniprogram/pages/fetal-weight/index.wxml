@@ -3,32 +3,32 @@
     <view class="card-title">B 超数据 (mm)</view>
     <view class="form-item">
       <text class="form-label">双顶径 BPD</text>
-      <input class="form-input" type="digit" value="{{bpd}}" data-field="bpd" bindinput="onInput" placeholder="如 85" />
+      <input class="form-input" type="digit" value="{{bpd}}" data-field="bpd" bindinput="onInput" placeholder="如 85" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">腹围 AC</text>
-      <input class="form-input" type="digit" value="{{ac}}" data-field="ac" bindinput="onInput" placeholder="如 300" />
+      <input class="form-input" type="digit" value="{{ac}}" data-field="ac" bindinput="onInput" placeholder="如 300" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">股骨长 FL</text>
-      <input class="form-input" type="digit" value="{{fl}}" data-field="fl" bindinput="onInput" placeholder="如 65" />
+      <input class="form-input" type="digit" value="{{fl}}" data-field="fl" bindinput="onInput" placeholder="如 65" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">头围 HC（可选）</text>
-      <input class="form-input" type="digit" value="{{hc}}" data-field="hc" bindinput="onInput" placeholder="如 310" />
+      <input class="form-input" type="digit" value="{{hc}}" data-field="hc" bindinput="onInput" placeholder="如 310" placeholder-class="form-placeholder" />
     </view>
-    <button class="btn-primary btn-block" bindtap="calculate">估算体重</button>
+    <button class="btn-primary btn-block" bindtap="calculate" hover-class="button-hover">估算体重</button>
   </view>
 
   <view class="card result-card" wx:if="{{result}}">
     <view class="big-number">{{result.grams}}<text class="big-number-unit">g</text></view>
     <view class="result-sub">约 {{result.jin}} 斤 · {{result.analogy}}</view>
-    <button class="btn-secondary btn-block" bindtap="save">保存记录</button>
+    <button class="btn-secondary btn-block" bindtap="save" hover-class="button-hover">保存记录</button>
   </view>
 
   <view class="card" wx:if="{{chartData.length}}">
     <view class="card-title">体重趋势</view>
-    <mini-chart canvasId="fetalWeightChart" data="{{chartData}}" labels="{{chartLabels}}" width="620" height="200" color="#FFB74D" />
+    <mini-chart canvasId="fetalWeightChart" data="{{chartData}}" labels="{{chartLabels}}" width="620" height="200" color="#C0862D" />
   </view>
 
   <view class="card" wx:if="{{history.length}}">

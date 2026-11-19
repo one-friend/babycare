@@ -1,12 +1,12 @@
 <view class="container">
-  <!-- 今日统计 -->
-  <view class="card today-card">
-    <view class="today-item">
-      <view class="today-num" style="color: #4fc3f7;">{{wetCount}}</view>
+  <!-- 今日统计：没有记录不摆卡片，为 0 的分项整格不展示 -->
+  <view class="card today-card" wx:if="{{records.length}}">
+    <view class="today-item" wx:if="{{wetCount}}">
+      <view class="today-num" style="color: var(--primary);">{{wetCount}}</view>
       <view class="today-label">今日尿</view>
     </view>
-    <view class="today-item">
-      <view class="today-num" style="color: #a1887f;">{{dirtyCount}}</view>
+    <view class="today-item" wx:if="{{dirtyCount}}">
+      <view class="today-num" style="color: var(--ink-2);">{{dirtyCount}}</view>
       <view class="today-label">今日便</view>
     </view>
     <view class="today-item">
@@ -49,7 +49,7 @@
       </picker>
     </view>
 
-    <button class="btn-primary btn-block" bindtap="save">保存</button>
+    <button class="btn-primary btn-block" bindtap="save" hover-class="button-hover">保存</button>
   </view>
 
   <!-- 今日记录 -->

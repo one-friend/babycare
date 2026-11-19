@@ -3,10 +3,10 @@ const { DEFAULT_CYCLE_LENGTH, DEFAULT_PERIOD_LENGTH } = require('./pregnancy')
 
 // 阶段标识与文案
 const PHASES = {
-  period: { key: 'period', label: '经期', color: '#EF5350' },
-  follicular: { key: 'follicular', label: '卵泡期', color: '#80CBC4' },
-  fertile: { key: 'fertile', label: '易孕期', color: '#F48FB1' },
-  luteal: { key: 'luteal', label: '黄体期', color: '#FFB74D' }
+  period: { key: 'period', label: '经期', color: '#C45B53' },
+  follicular: { key: 'follicular', label: '卵泡期', color: '#6E9E8B' },
+  fertile: { key: 'fertile', label: '易孕期', color: '#C48B7F' },
+  luteal: { key: 'luteal', label: '黄体期', color: '#D3905E' }
 }
 
 // 由历史周期记录推算平均周期长度（相邻两次月经开始的间隔），样本不足时用档案/默认值

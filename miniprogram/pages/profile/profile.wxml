@@ -1,59 +1,71 @@
 <view class="container">
-  <view class="card profile-card" bindtap="goEdit">
+  <view class="section-head rise-in">
+    <view>
+      <view class="eyebrow">ACCOUNT</view>
+      <view class="section-title">我的</view>
+    </view>
+  </view>
+
+  <view class="card profile-card rise-in" bindtap="goEdit">
     <block wx:if="{{profile}}">
       <block wx:if="{{profile.stage === 'pregnant'}}">
-        <view class="profile-week">{{gestational.label || '未设置'}}</view>
+        <view class="profile-week">孕期档案</view>
         <view class="profile-meta">
           <text>预产期 {{profile.dueDate}}</text>
           <text> · </text>
           <text>孕前 {{profile.preWeight}}kg</text>
         </view>
       </block>
-      <block wx:elif="{{profile.stage === 'postpartum'}}">
-        <view class="profile-week">👶 {{babyAge.label || '宝宝已出生'}}</view>
+      <block wx:else>
+        <view class="profile-week">👶 宝宝档案</view>
         <view class="profile-meta">
-          <text>出生 {{profile.baby.birthDate}}</text>
+          <text>{{genderText}}</text>
+          <text> · 出生 {{profile.baby.birthDate}}</text>
           <text wx:if="{{profile.baby.birthWeight}}"> · {{profile.baby.birthWeight}}kg</text>
           <text wx:if="{{profile.baby.birthHeight}}"> · {{profile.baby.birthHeight}}cm</text>
-        </view>
-      </block>
-      <block wx:else>
-        <view class="profile-week">🌱 备孕中</view>
-        <view class="profile-meta">
-          <text>末次月经 {{profile.lastPeriodDate || '未记录'}}</text>
-          <text> · </text>
-          <text>周期 {{profile.cycleLength || 28}} 天</text>
         </view>
       </block>
     </block>
     <block wx:else>
       <view class="profile-week">设置我的档案</view>
-      <view class="profile-meta text-muted">点击选择阶段（备孕 / 怀孕）并填写信息</view>
+      <view class="profile-meta text-muted">点击选择阶段（怀孕 / 已生产）并填写信息</view>
     </block>
+    <view class="profile-edit-hint">{{familyReadOnly ? '宝宝档案由空间创建者维护' : '点击编辑档案 →'}}</view>
   </view>
 
-  <view class="card" wx:if="{{!profile || profile.stage === 'pregnant'}}">
+  <view class="card rise-in" wx:if="{{profile && profile.stage === 'postpartum'}}">
+    <view class="eyebrow">REMINDERS</view>
     <view class="card-title">提醒设置</view>
-    <view class="setting-row">
-      <text>每日胎动提醒</text>
-      <switch checked="{{settings.kickReminderEnabled}}" bindchange="toggleReminder" color="#FF8A80" />
-    </view>
-    <view class="text-muted" wx:if="{{settings.kickReminderEnabled}}">提醒时间 {{settings.kickReminderTime}}</view>
-  </view>
-
-  <view class="card" wx:if="{{profile && profile.stage === 'postpartum'}}">
-    <view class="card-title">提醒设置</view>
-    <view class="setting-row">
-      <text>喂奶间隔提醒</text>
+    <view class="switch-row">
+      <view>
+        <view class="switch-label">喂奶间隔</view>
+        <view class="switch-desc">超过该间隔未喂奶时，首页「今日喂养」会高亮提醒</view>
+      </view>
       <picker mode="selector" range="{{intervalOptions}}" bindchange="onIntervalChange">
-        <view class="interval-picker">{{settings.feedingIntervalHours || 3}} 小时 ▾</view>
+        <view class="chip">{{settings.feedingIntervalHours || 3}} 小时 ▾</view>
       </picker>
     </view>
-    <view class="text-muted setting-hint">超过该间隔未喂奶时，首页「记喂养」会高亮提醒</view>
   </view>
 
-  <view class="card">
+  <view wx:if="{{familyEnabled && profile && profile.stage === 'postpartum'}}" class="card rise-in" bindtap="goFamily">
+    <view class="eyebrow">FAMILY</view>
+    <view class="card-title">宝宝共享空间</view>
+    <view class="profile-edit-hint">{{familyActive ? '查看成员与邀请 →' : '邀请家人一起记录 →'}}</view>
+  </view>
+
+  <view class="card rise-in">
+    <view class="eyebrow">DATA</view>
     <view class="card-title">数据管理</view>
+    <view class="cloud-row" bindtap="onCloudTap">
+      <view class="cloud-info">
+        <view class="cloud-line">
+          <text class="cloud-label">云同步</text>
+          <text class="cloud-badge {{cloud.ok ? 'ok' : 'warn'}}">{{cloud.stateText}}</text>
+        </view>
+        <view class="cloud-desc">{{cloud.detail}}</view>
+      </view>
+      <view class="cloud-action">{{cloudChecking ? '检测中' : cloud.actionText}}</view>
+    </view>
     <view class="danger-btn" bindtap="clearData">一键清除所有数据</view>
   </view>
 

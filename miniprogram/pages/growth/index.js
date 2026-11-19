@@ -1,7 +1,7 @@
 const storage = require('../../utils/storage')
 const { evaluateGrowth } = require('../../utils/who')
 const { getBabyAge } = require('../../utils/baby')
-const { formatDate, parseDate, diffDays } = require('../../utils/date')
+const { formatDate, parseDate } = require('../../utils/date')
 
 Page({
   data: {
@@ -29,8 +29,9 @@ Page({
     const evaluations = []
     const latest = records[0]
     if (latest && baby.birthDate) {
-      const ageMonths =
-        Math.round((diffDays(parseDate(baby.birthDate), parseDate(latest.date)) / 30.44) * 10) / 10
+      // 用日历月口径（与首页日龄一致），而非按 30.44 天硬除
+      const age = getBabyAge(baby.birthDate, parseDate(latest.date))
+      const ageMonths = age ? age.months + Math.min(0.99, age.restDays / 30.44) : 0
       const gender = baby.gender === 'girl' ? 'girl' : 'boy'
       ;[
         { metric: 'weight', value: latest.weight, name: '体重', unit: 'kg' },
@@ -129,7 +130,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: `确定删除 ${date} 的生长记录吗？`,
-      confirmColor: '#EF5350',
+      confirmColor: '#C45B53',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteGrowth(id)

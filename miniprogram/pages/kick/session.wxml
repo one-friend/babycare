@@ -7,11 +7,11 @@
     <view class="count-label">次有效胎动</view>
   </view>
 
-  <button class="btn-primary kick-btn" bindtap="onKick">动了一下 👆</button>
+  <button class="btn-primary btn-tap kick-btn" bindtap="onKick" hover-class="button-hover">动了一下 👆</button>
 
   <view class="action-row">
-    <button class="btn-secondary" bindtap="undoKick">撤销</button>
-    <button class="btn-secondary" bindtap="confirmEnd">结束</button>
+    <button class="btn-secondary" bindtap="undoKick" hover-class="button-hover">撤销</button>
+    <button class="btn-secondary" bindtap="confirmEnd" hover-class="button-hover">结束</button>
   </view>
 
   <view class="interval-chart" wx:if="{{intervalBars.length}}">

@@ -14,14 +14,14 @@
 
 .progress-count {
   font-size: 56rpx;
-  font-weight: 700;
-  color: #ffa726;
+  font-weight: 500;
+  color: var(--warning);
   line-height: 1;
 }
 
 .progress-total {
   font-size: 26rpx;
-  color: #999999;
+  color: var(--ink-3);
   font-weight: 400;
 }
 
@@ -32,17 +32,17 @@
 }
 
 .milestone-item {
-  background: #ffffff;
-  border-radius: 16rpx;
+  background: var(--surface);
+  border-radius: var(--radius-md);
   padding: 32rpx 24rpx;
   text-align: center;
-  box-shadow: 0 4rpx 24rpx rgba(255, 138, 128, 0.08);
-  border: 2rpx solid transparent;
+  box-shadow: 0 4rpx 24rpx rgba(60, 122, 102, 0.08);
+  border: 1rpx solid transparent;
 }
 
 .milestone-item.done {
-  border-color: rgba(255, 167, 38, 0.4);
-  background: rgba(255, 167, 38, 0.06);
+  border-color: rgba(192, 134, 45, 0.4);
+  background: rgba(192, 134, 45, 0.06);
 }
 
 .milestone-icon {
@@ -59,23 +59,23 @@
 
 .milestone-name {
   font-size: 30rpx;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 6rpx;
 }
 
 .milestone-typical {
   font-size: 22rpx;
-  color: #999999;
+  color: var(--ink-3);
 }
 
 .milestone-date {
   margin-top: 12rpx;
   font-size: 22rpx;
-  color: #f57c00;
-  font-weight: 600;
+  color: var(--warning);
+  font-weight: 500;
 }
 
 .milestone-date.pending {
-  color: #cccccc;
+  color: var(--ink-3);
   font-weight: 400;
 }

@@ -3,15 +3,14 @@
   <view class="timer-label">{{active ? '宫缩进行中' : '等待开始'}}</view>
 
   <button
-    class="btn-primary contraction-btn {{active ? 'active' : ''}}"
-    bindtap="toggleContraction"
-  >
+    class="btn-primary btn-tap contraction-btn {{active ? 'active' : ''}}"
+    bindtap="toggleContraction" hover-class="button-hover">
     {{active ? '宫缩结束' : '宫缩开始'}}
   </button>
 
   <view class="card" wx:if="{{!active}}">
     <view class="form-label">强度（可选）{{intensity}} 级</view>
-    <slider min="0" max="4" value="{{intensity - 1}}" activeColor="#FF8A80" bindchange="onIntensityChange" />
+    <slider min="0" max="4" value="{{intensity - 1}}" activeColor="#3C7A66" bindchange="onIntensityChange" />
   </view>
 
   <view class="card hint-card">
@@ -28,5 +27,5 @@
     </view>
   </view>
 
-  <button class="btn-secondary btn-block" bindtap="saveSession" wx:if="{{records.length}}">保存本次</button>
+  <button class="btn-secondary btn-block" bindtap="saveSession" wx:if="{{records.length}}" hover-class="button-hover">保存本次</button>
 </view>

@@ -1,28 +1,28 @@
 .fun-banner {
-  background: linear-gradient(135deg, #fff3e0, #ffe0e6);
-  border: 2rpx solid rgba(255, 179, 0, 0.4);
-  border-radius: 16rpx;
+  background: var(--accent-soft);
+  border: 1rpx solid rgba(192, 134, 45, 0.4);
+  border-radius: var(--radius-md);
   padding: 28rpx 32rpx;
   margin-bottom: 24rpx;
 }
 
 .fun-banner-title {
   font-size: 32rpx;
-  font-weight: 700;
-  color: #ef6c00;
+  font-weight: 500;
+  color: var(--warning);
   margin-bottom: 12rpx;
 }
 
 .fun-banner-desc {
   font-size: 24rpx;
-  color: #8d6e63;
+  color: var(--ink-2);
   line-height: 1.6;
 }
 
 .btn-hint {
   text-align: center;
   font-size: 22rpx;
-  color: #bbbbbb;
+  color: var(--ink-3);
   margin-top: 16rpx;
 }
 
@@ -36,10 +36,10 @@
   top: 20rpx;
   right: 20rpx;
   font-size: 20rpx;
-  color: #ef6c00;
-  background: #fff3e0;
-  border: 1rpx solid rgba(255, 179, 0, 0.4);
-  border-radius: 16rpx;
+  color: var(--warning);
+  background: var(--accent-soft);
+  border: 1rpx solid rgba(192, 134, 45, 0.4);
+  border-radius: var(--radius-md);
   padding: 4rpx 16rpx;
 }
 
@@ -50,26 +50,26 @@
 
 .result-text {
   font-size: 44rpx;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .result-sub {
   font-size: 24rpx;
-  color: #999;
+  color: var(--ink-3);
   margin: 12rpx 0 32rpx;
 }
 
 .vote-list {
   text-align: left;
-  background: #fff8f5;
-  border-radius: 12rpx;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
   padding: 24rpx;
   margin-bottom: 24rpx;
 }
 
 .vote-title {
   font-size: 24rpx;
-  color: #999;
+  color: var(--ink-3);
   margin-bottom: 16rpx;
 }
 
@@ -82,29 +82,29 @@
 
 .vote-name {
   font-size: 26rpx;
-  color: #666;
+  color: var(--ink-2);
 }
 
 .vote-side {
   font-size: 26rpx;
-  color: #bbb;
+  color: var(--ink-3);
 }
 
 .vote-blue {
-  color: #64b5f6;
-  font-weight: 600;
+  color: var(--primary);
+  font-weight: 500;
 }
 
 .vote-pink {
-  color: #f06292;
-  font-weight: 600;
+  color: var(--danger);
+  font-weight: 500;
 }
 
 .coin-note {
   font-size: 24rpx;
-  color: #ef6c00;
-  background: #fff8e1;
-  border-radius: 12rpx;
+  color: var(--warning);
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
   padding: 20rpx 24rpx;
   line-height: 1.6;
   margin-bottom: 24rpx;
@@ -112,7 +112,7 @@
 }
 
 .note-card {
-  background: #fffdf7;
+  background: var(--surface-2);
 }
 
 .note-list {
@@ -132,10 +132,10 @@
   width: 36rpx;
   height: 36rpx;
   border-radius: 50%;
-  background: rgba(255, 138, 128, 0.12);
-  color: #ff8a80;
+  background: rgba(60, 122, 102, 0.12);
+  color: var(--primary);
   font-size: 22rpx;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -145,6 +145,6 @@
 .note-text {
   flex: 1;
   font-size: 26rpx;
-  color: #666;
+  color: var(--ink-2);
   line-height: 1.7;
 }

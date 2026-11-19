@@ -1,4 +1,4 @@
-const { addDays, formatDate } = require('./date')
+const { addDays, formatDate, parseDateTime } = require('./date')
 const { getDayType } = require('./holidays')
 
 function calcBMI(weightKg, heightCm) {
@@ -10,7 +10,9 @@ function calcBMI(weightKg, heightCm) {
 // 中国成人 BMI 标准（WS/T 428-2013）：偏瘦 <18.5 / 正常 18.5~23.9 / 超重 24~27.9 / 肥胖 ≥28
 // 孕期增重范围参考 IOM 指南，按中国 BMI 分组调整
 function getWeightGainRange(bmi) {
-  if (bmi < 18.5) return { min: 12.5, max: 18, label: '偏瘦' }
+  const v = Number(bmi)
+  if (!Number.isFinite(v) || v <= 0) return null
+  if (v < 18.5) return { min: 12.5, max: 18, label: '偏瘦' }
   if (bmi < 24) return { min: 11.5, max: 16, label: '正常' }
   if (bmi < 28) return { min: 7, max: 11.5, label: '超重' }
   return { min: 5, max: 9, label: '肥胖' }
@@ -102,23 +104,32 @@ function getKickIntervals(clicks) {
   return intervals
 }
 
+const KICK_12H_GOAL = 30
+const KICK_12H_CONTINUE = 10
+const KICK_1H_NORMAL_RATE = 3
+const KICK_1H_LOW_RATE = 2
+
 function getKickStatus(count, mode, durationMinutes) {
   if (mode === '12hour') {
     // 临床标准：2 小时 ≥10 次为正常，12 小时按比例 ≥30 次为达标
-    if (count >= 30) return { level: 'success', text: '已达标' }
-    if (count >= 10) return { level: 'warning', text: '继续计数' }
+    if (count >= KICK_12H_GOAL) return { level: 'success', text: '已达标' }
+    if (count >= KICK_12H_CONTINUE) return { level: 'warning', text: '继续计数' }
     return { level: 'danger', text: '偏少，请留意' }
   }
   const hours = durationMinutes / 60
   const rate = count / (hours || 1)
-  if (rate >= 3) return { level: 'success', text: '正常范围' }
-  if (rate >= 2) return { level: 'warning', text: '略少，建议继续观察' }
+  if (rate >= KICK_1H_NORMAL_RATE) return { level: 'success', text: '正常范围' }
+  if (rate >= KICK_1H_LOW_RATE) return { level: 'warning', text: '略少，建议继续观察' }
   return { level: 'danger', text: '偏少，建议联系医生' }
 }
 
 function analyzeContractions(records) {
   if (!records.length) {
-    return { level: 'normal', message: '暂无宫缩记录', rule511: false }
+    // 空记录也必须带齐图表字段，否则调用方 .slice() 会崩
+    return {
+      level: 'normal', message: '暂无宫缩记录', rule511: false,
+      intervals: [], durations: [], avgDuration: 0
+    }
   }
 
   const recent = records.slice(-10)
@@ -126,9 +137,10 @@ function analyzeContractions(records) {
   const durations = recent.map((r) => r.durationSec)
 
   for (let i = 1; i < recent.length; i += 1) {
-    const prevEnd = new Date(recent[i - 1].endTime).getTime()
-    const currStart = new Date(recent[i].startTime).getTime()
-    intervals.push(Math.round((currStart - prevEnd) / 1000))
+    const pd = parseDateTime(recent[i - 1].endTime)
+    const cd = parseDateTime(recent[i].startTime)
+    if (!pd || !cd) continue
+    intervals.push(Math.round((cd.getTime() - pd.getTime()) / 1000))
   }
 
   const lastInterval = intervals.length ? intervals[intervals.length - 1] : null
@@ -143,15 +155,16 @@ function analyzeContractions(records) {
 
   // 5-1-1 法则：从最近 1 小时内的记录重新计算间隔，避免索引错位
   const oneHourAgo = Date.now() - 60 * 60 * 1000
-  const lastHour = recent.filter((r) => new Date(r.startTime).getTime() >= oneHourAgo)
+  const lastHour = recent.filter((r) => { const d = parseDateTime(r.startTime); return d && d.getTime() >= oneHourAgo })
   let rule511 = false
   if (lastHour.length >= 3) {
     const allDurationsOk = lastHour.every((r) => r.durationSec >= 60)
     let allIntervalsOk = true
     for (let i = 1; i < lastHour.length; i += 1) {
-      const prevEnd = new Date(lastHour[i - 1].endTime).getTime()
-      const currStart = new Date(lastHour[i].startTime).getTime()
-      if (Math.round((currStart - prevEnd) / 1000) > 300) {
+      const pd = parseDateTime(lastHour[i - 1].endTime)
+      const cd = parseDateTime(lastHour[i].startTime)
+      if (!pd || !cd) { allIntervalsOk = false; break }
+      if (Math.round((cd.getTime() - pd.getTime()) / 1000) > 300) {
         allIntervalsOk = false
         break
       }
@@ -267,20 +280,22 @@ function buildLeavePlans({ dueDate, leaveDays, range = 5 }) {
   return plans
 }
 
-function calcAllowance({ monthlySalary, leaveDays, mode }) {
+function calcAllowance({ monthlySalary, leaveDays, mode = 'company', divisor }) {
   const salary = Number(monthlySalary)
   const days = Number(leaveDays)
   if (!salary || !days) return null
 
-  // 单位模式：按单位平均工资 ÷ 30 天计算；个人模式：按本人社保基数 ÷ 30 天计算
-  // 不同城市的日基数折算方式不同，部分城市按 21.75 个工作日折算
-  // 这里统一按 30 天计算，用户可根据当地政策调整
-  const daily = salary / 30
+  // 单位月平均工资按 30 天折算；本人社保基数部分地区按 21.75 天折算
+  const denom = Number(divisor) || (mode === 'personal' ? 21.75 : 30)
+  const daily = salary / denom
   const total = Math.round(daily * days)
+  const basis = mode === 'personal' ? '本人社保基数' : '单位月平均工资'
   return {
     total,
     daily: Math.round(daily * 100) / 100,
-    months: Math.round((total / salary) * 10) / 10
+    months: Math.round((total / salary) * 10) / 10,
+    divisor: denom,
+    formulaText: `${basis} ${salary} ÷ ${denom} × ${days} = ${total} 元`
   }
 }
 
@@ -295,5 +310,9 @@ module.exports = {
   analyzeContractions,
   calcMaternityLeave,
   buildLeavePlans,
-  calcAllowance
+  calcAllowance,
+  KICK_12H_GOAL,
+  KICK_12H_CONTINUE,
+  KICK_1H_NORMAL_RATE,
+  KICK_1H_LOW_RATE
 }

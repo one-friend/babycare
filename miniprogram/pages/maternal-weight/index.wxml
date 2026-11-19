@@ -13,15 +13,16 @@
           <view class="big-number">{{latestWeight}}<text class="big-number-unit">kg</text></view>
           <view class="overview-sub" wx:if="{{latestDateText}}">孕前 {{profile.preWeight}} kg</view>
         </view>
-        <progress-ring progress="{{progressPercent}}" size="140" color="#9575CD">
+        <progress-ring progress="{{progressPercent}}" size="140" color="#D3905E">
           <text class="ring-num">{{currentGain > 0 ? '+' : ''}}{{currentGain}}</text>
           <text class="ring-unit">已增重 kg</text>
         </progress-ring>
       </view>
-      <view class="gain-info">
+      <view class="notice warning" wx:if="{{!hasRange}}">档案缺少孕前体重或身高，无法给出 BMI 与增重建议。请在「我的 → 编辑档案」补全。</view>
+      <view class="gain-info" wx:else>
         孕前 BMI {{bmi}}（{{gainRange.label}}），整个孕期建议总增重 {{gainRange.min}}–{{gainRange.max}} kg；进度环 = 已增重 ÷ 建议上限
       </view>
-      <view class="status-tag {{gainStatus === 'warning' ? 'warning' : gainStatus === 'danger' ? 'danger' : 'success'}}" wx:if="{{records.length}}">
+      <view class="status-tag {{gainStatus === 'warning' ? 'warning' : gainStatus === 'danger' ? 'danger' : 'success'}}" wx:if="{{hasRange && records.length}}">
         {{gainStatus === 'warning' ? '已增重超过建议上限，请注意控制' : gainStatus === 'danger' ? '体重低于孕前，如有不适请咨询医生' : '增重进度在合理范围内'}}
       </view>
     </view>
@@ -35,18 +36,18 @@
         </picker>
       </view>
       <view class="form-item">
-        <input class="form-input" type="digit" value="{{weight}}" data-field="weight" bindinput="onInput" placeholder="体重 kg" />
+        <input class="form-input" type="digit" value="{{weight}}" data-field="weight" bindinput="onInput" placeholder="体重 kg" placeholder-class="form-placeholder" />
       </view>
       <view class="form-item">
-        <input class="form-input" value="{{note}}" data-field="note" bindinput="onInput" placeholder="备注（如：晨起空腹）" />
+        <input class="form-input" value="{{note}}" data-field="note" bindinput="onInput" placeholder="备注（如：晨起空腹）" placeholder-class="form-placeholder" />
       </view>
-      <button class="btn-primary btn-block" bindtap="save">保存</button>
+      <button class="btn-primary btn-block" bindtap="save" hover-class="button-hover">保存</button>
       <view class="form-hint">同一天重复保存会覆盖旧记录</view>
     </view>
 
     <view class="card" wx:if="{{chartData.length}}">
       <view class="card-title">体重曲线（近 {{chartData.length}} 次）</view>
-      <mini-chart canvasId="maternalWeightChart" data="{{chartData}}" labels="{{chartLabels}}" width="620" height="260" color="#9575CD" fillColor="rgba(149,117,205,0.12)" showAxis unit="kg" />
+      <mini-chart canvasId="maternalWeightChart" data="{{chartData}}" labels="{{chartLabels}}" width="620" height="260" color="#D3905E" fillColor="rgba(124, 147, 184,0.12)" showAxis unit="kg" />
     </view>
 
     <view class="card" wx:if="{{weekGain}}">

@@ -12,17 +12,17 @@
     <view class="card-subtitle">请对照报告填写，数值可正可负（娱乐用途，不保存任何数据）</view>
     <view class="form-item">
       <text class="form-label">13 号数值</text>
-      <input class="form-input" type="text" value="{{t13}}" data-field="t13" bindinput="onInput" placeholder="如 0.83 或 -1.25" />
+      <input class="form-input" type="text" value="{{t13}}" data-field="t13" bindinput="onInput" placeholder="如 0.83 或 -1.25" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">18 号数值</text>
-      <input class="form-input" type="text" value="{{t18}}" data-field="t18" bindinput="onInput" placeholder="如 -0.56" />
+      <input class="form-input" type="text" value="{{t18}}" data-field="t18" bindinput="onInput" placeholder="如 -0.56" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">21 号数值</text>
-      <input class="form-input" type="text" value="{{t21}}" data-field="t21" bindinput="onInput" placeholder="如 1.02" />
+      <input class="form-input" type="text" value="{{t21}}" data-field="t21" bindinput="onInput" placeholder="如 1.02" placeholder-class="form-placeholder" />
     </view>
-    <button class="btn-primary btn-block" bindtap="guess">开始趣味猜测</button>
+    <button class="btn-primary btn-block" bindtap="guess" hover-class="button-hover">开始趣味猜测</button>
     <view class="btn-hint">🎯 准确率约等于抛硬币</view>
   </view>
 
@@ -46,7 +46,7 @@
     <view class="coin-note">
       🪙 无论结果是蓝是粉，猜中的概率都约等于抛硬币（各 50%），猜中纯属巧合，请勿当真。
     </view>
-    <button class="btn-secondary btn-block" bindtap="reset">再玩一次</button>
+    <button class="btn-secondary btn-block" bindtap="reset" hover-class="button-hover">再玩一次</button>
   </view>
 
   <!-- 说明区 -->

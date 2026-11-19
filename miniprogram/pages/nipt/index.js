@@ -79,7 +79,7 @@ Page({
       result = {
         emoji: '🔵',
         text: '趣味猜测：偏蓝',
-        color: '#64B5F6',
+        color: '#7C93B8',
         sub: `${blue} 票对 ${pink} 票 · 纯属娱乐，请勿当真`,
         votes
       }
@@ -87,7 +87,7 @@ Page({
       result = {
         emoji: '🌸',
         text: '趣味猜测：偏粉',
-        color: '#F06292',
+        color: '#C48B7F',
         sub: `${pink} 票对 ${blue} 票 · 纯属娱乐，请勿当真`,
         votes
       }
@@ -95,7 +95,7 @@ Page({
       result = {
         emoji: '🤷',
         text: '民间说法打架了',
-        color: '#FFB74D',
+        color: '#D3905E',
         sub: `${blue} 票对 ${pink} 票 · 蓝粉各半，正好说明这只是个游戏`,
         votes
       }

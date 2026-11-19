@@ -34,6 +34,12 @@ Page({
       categories = cloneTemplate()
       storage.saveHospitalBag(categories)
     }
+    // 兼容历史数据：generateId() 生成的长 id 视为自定义物品
+    categories.forEach((cat) => {
+      cat.items.forEach((item) => {
+        if (!item.custom && String(item.id).length > 16) item.custom = true
+      })
+    })
     this.updateProgress(categories, false)
   },
 
@@ -103,7 +109,8 @@ Page({
                 id: storage.generateId(),
                 name: res.content.trim(),
                 quantity: '1',
-                checked: false
+                checked: false,
+                custom: true
               }]
             }
           })
@@ -131,5 +138,33 @@ Page({
       title: '我的待产包清单',
       path: '/pages/hospital-bag/index'
     }
+  },
+
+  deleteCustomItem(e) {
+    const ds = e.currentTarget.dataset
+    const catIndex = Number(ds.catIndex)
+    const itemIndex = Number(ds.itemIndex)
+    const id = ds.id || ds.itemId
+    wx.showModal({
+      title: '删除物品',
+      content: '确定删除这个自定义物品吗？',
+      confirmColor: '#C45B53',
+      success: (res) => {
+        if (!res.confirm) return
+        const categories = this.data.categories.map((cat, ci) => {
+          if (ci !== catIndex) return cat
+          return {
+            ...cat,
+            items: cat.items.filter((item, ii) => {
+              if (id && item.id === id) return false
+              if (!id && ii === itemIndex) return false
+              return true
+            })
+          }
+        })
+        this.updateProgress(categories, true)
+      }
+    })
   }
+
 })

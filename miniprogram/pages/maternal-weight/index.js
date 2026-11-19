@@ -12,6 +12,7 @@ Page({
     profile: null,
     bmi: 0,
     gainRange: {},
+    hasRange: false,
     currentGain: 0,
     progressPercent: 0,
     chartData: [],
@@ -30,11 +31,16 @@ Page({
     }
 
     const records = this.decorateRecords(storage.getMaternalWeights(), profile)
-    const bmi = calcBMI(profile.preWeight, profile.height)
+    const preWeight = Number(profile.preWeight)
+    const height = Number(profile.height)
+    const bmi = calcBMI(preWeight, height)
     const gainRange = getWeightGainRange(bmi)
+    const hasRange = !!gainRange && !!bmi
     const latest = records[0]
-    const currentGain = latest ? latest.weight - profile.preWeight : 0
-    const progressPercent = Math.max(0, Math.min(100, Math.round((currentGain / gainRange.max) * 100)))
+    const currentGain = latest ? latest.weight - (preWeight || 0) : 0
+    const progressPercent = hasRange
+      ? Math.max(0, Math.min(100, Math.round((currentGain / gainRange.max) * 100)))
+      : 0
 
     const chartRecords = records.slice(0, 30).reverse()
     const chartData = chartRecords.map((r) => r.weight)
@@ -46,7 +52,7 @@ Page({
     }
 
     let gainStatus = 'normal'
-    if (currentGain > gainRange.max) gainStatus = 'warning'
+    if (hasRange && currentGain > gainRange.max) gainStatus = 'warning'
     if (currentGain < 0) gainStatus = 'danger'
 
     this.setData({
@@ -54,8 +60,9 @@ Page({
       recordDate: this.data.recordDate || today,
       profile,
       records,
-      bmi: Math.round(bmi * 10) / 10,
-      gainRange,
+      bmi: bmi ? Math.round(bmi * 10) / 10 : null,
+      gainRange: gainRange || {},
+      hasRange,
       currentGain: Math.round(currentGain * 10) / 10,
       progressPercent,
       chartData,
@@ -119,7 +126,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: `确定删除 ${date} 的体重记录吗？`,
-      confirmColor: '#FF8A80',
+      confirmColor: '#3C7A66',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteMaternalWeight(id)

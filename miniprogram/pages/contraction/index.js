@@ -25,8 +25,8 @@ Page({
     this.setData({
       sessions: displaySessions,
       analysis,
-      intervalData: analysis.intervals.slice(-8),
-      durationData: analysis.durations.slice(-8)
+      intervalData: (analysis.intervals || []).slice(-8),
+      durationData: (analysis.durations || []).slice(-8)
     })
   },
 

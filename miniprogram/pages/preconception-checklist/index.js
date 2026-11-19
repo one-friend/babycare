@@ -1,3 +1,4 @@
+const { FEATURES } = require('../../utils/features')
 const storage = require('../../utils/storage')
 const { PRECONCEPTION_CHECKLIST_TEMPLATE } = require('../../utils/constants')
 const { formatDate, addDays, getWeekDates } = require('../../utils/date')
@@ -7,6 +8,14 @@ function cloneTemplate() {
 }
 
 Page({
+  onLoad() {
+    // 备孕入口暂不开放：即使通过历史记录/直接路径进入也引导回工具页
+    if (!FEATURES.preconception) {
+      wx.showToast({ title: '备孕功能暂未开放', icon: 'none' })
+      setTimeout(() => wx.switchTab({ url: '/pages/tools/tools' }), 600)
+    }
+  },
+
   data: {
     today: '',
     folateToday: false,

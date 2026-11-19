@@ -2,12 +2,12 @@ const storage = require('../../utils/storage')
 const { getDefaultProfile, STAGES } = require('../../utils/pregnancy')
 const { formatDate, parseDate, addDays } = require('../../utils/date')
 const { PROVINCES } = require('../../utils/constants')
+const { isStageEnabled, isToolEnabled } = require('../../utils/features')
 
 Page({
   data: {
     profile: {},
     stageOptions: [
-      { key: 'preconception', label: STAGES.preconception, icon: '🌱' },
       { key: 'pregnant', label: STAGES.pregnant, icon: '🤰' },
       { key: 'postpartum', label: STAGES.postpartum, icon: '👶' }
     ],
@@ -17,11 +17,21 @@ Page({
       { key: 'secret', label: '保密' }
     ],
     provinces: PROVINCES.map((p) => p.name),
-    today: ''
+    today: '',
+    // 产假计算入口隐藏时，省份字段不再指向一个不存在的工具
+    showLeaveHint: isToolEnabled('maternity-leave')
   },
 
   onLoad() {
-    const profile = storage.getProfile() || getDefaultProfile()
+    const raw = storage.getProfile() || getDefaultProfile()
+    const profile = Object.assign({}, raw)
+    // 备孕入口暂不开放：历史备孕档案自动引导用户补全孕期档案
+    if (!isStageEnabled(profile.stage)) {
+      profile.stage = 'pregnant'
+      if (!profile.height) profile.height = 165
+      if (!profile.preWeight) profile.preWeight = 55
+      if (!profile.province) profile.province = '北京'
+    }
     const provinceIndex = PROVINCES.findIndex((p) => p.name === profile.province)
     this.setData({
       profile,
@@ -33,13 +43,11 @@ Page({
   // 切换阶段：备孕 → 孕期时按末次月经预填预产期
   onStageChange(e) {
     const stage = e.currentTarget.dataset.stage
+    if (!isStageEnabled(stage)) return
     const profile = Object.assign({}, this.data.profile, { stage })
     if (stage === 'pregnant') {
       if (!profile.dueDate && profile.lastPeriodDate) {
         profile.dueDate = formatDate(addDays(parseDate(profile.lastPeriodDate), 280))
-      }
-      if (!profile.dueDate) {
-        profile.dueDate = formatDate(addDays(new Date(), 55))
       }
       if (!profile.height) profile.height = 165
       if (!profile.preWeight) profile.preWeight = 55
@@ -88,25 +96,11 @@ Page({
     const { profile } = this.data
     if (profile.stage === 'pregnant') {
       if (!this.validatePregnant(profile)) return
-    } else if (profile.stage === 'postpartum') {
-      if (!this.validatePostpartum(profile)) return
-    } else {
-      if (!this.validatePreconception(profile)) return
+    } else if (!this.validatePostpartum(profile)) {
+      return
     }
 
     storage.saveProfile(profile)
-    // 备孕：还没有周期记录时，用末次月经播种一条，让预测立即生效
-    if (profile.stage === 'preconception' && profile.lastPeriodDate) {
-      if (!storage.getCycles().length) {
-        storage.saveCycle({
-          id: storage.generateId(),
-          startDate: profile.lastPeriodDate,
-          endDate: formatDate(
-            addDays(parseDate(profile.lastPeriodDate), (Number(profile.periodLength) || 5) - 1)
-          )
-        })
-      }
-    }
     getApp().refreshProfile()
     wx.showToast({ title: '保存成功' })
     setTimeout(() => wx.navigateBack(), 500)

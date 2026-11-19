@@ -3,7 +3,8 @@ const sync = require('./utils/sync')
 
 App({
   globalData: {
-    profile: null
+    profile: null,
+    cloudStatus: null
   },
 
   onLaunch() {
@@ -17,9 +18,14 @@ App({
       this.globalData.profile = null
     }
 
-    // 后台与云端同步:先推送本地待同步修改,再拉取云端数据合并
+    // 后台与云端同步：首次启用的全量首传、补推队列与回流合并都在 storage.syncFromCloud() 内编排
     storage.syncFromCloud().then((ok) => {
-      if (ok) this.refreshProfile()
+      this.globalData.cloudStatus = sync.getStatus()
+      if (ok) {
+        this.refreshProfile()
+      } else if (sync.isConfigured()) {
+        console.warn('[app] 云同步未完成：', this.globalData.cloudStatus.lastError || '云环境未就绪')
+      }
     })
 
     // 网络恢复时重试待同步队列

@@ -1,9 +1,11 @@
 const storage = require('../../utils/storage')
-const { countValidKicks, getKickIntervals } = require('../../utils/formulas')
+const formulas = require('../../utils/formulas')
+const kickPending = require('../../utils/kick-pending')
 const { formatDate, formatTime, formatDuration } = require('../../utils/date')
 
-// 临时存储，避免通过 URL 传递大量数据
-let _pendingRecord = null
+const { countValidKicks, getKickIntervals } = formulas
+// 12 小时制达标线由 formulas 提供；旧版 utils 尚未导出时回退到临床默认 30 次
+const KICK_12H_GOAL = formulas.KICK_12H_GOAL || 30
 
 Page({
   data: {
@@ -19,41 +21,27 @@ Page({
   },
 
   timer: null,
-  _backgroundTime: 0,
 
   onLoad(options) {
     this.mode = options.mode || '1hour'
     this.durationMin = Number(options.duration) || 60
     this.durationSec = this.mode === '12hour' ? 12 * 60 * 60 : this.durationMin * 60
     this.setData({ mode: this.mode, durationMin: this.durationMin })
-    this.startTimer()
-  },
-
-  onShow() {
-    // 从后台恢复时修正计时
-    if (this._backgroundTime && this.startTime) {
-      this._backgroundTime = 0
+    // 用小程序官方返回拦截替代无效的 onBackPress（非生命周期）
+    if (wx.enableAlertBeforeUnload) {
+      wx.enableAlertBeforeUnload({ message: '本次胎动计数尚未保存，确定离开吗？' })
     }
-  },
-
-  onHide() {
-    // 记录切后台时间，暂停计时器避免无效 setData
-    this._backgroundTime = Date.now()
+    this.startTimer()
   },
 
   onUnload() {
     this.stopTimer()
+    // 页面销毁时兜底关闭拦截，避免影响其它页面
+    if (wx.disableAlertBeforeUnload) wx.disableAlertBeforeUnload()
   },
 
-  // 拦截返回键，有数据时弹确认
-  onBackPress() {
-    if (this.data.clicks.length > 0) {
-      this.confirmEnd()
-      return true
-    }
-    return false
-  },
-
+  // 计时基于 Date.now() 与 startTime 的绝对差值，切到后台再恢复会自动补齐流逝时间，
+  // 因此无需 onShow/onHide 做后台时间补偿（原 _backgroundTime 死代码已移除）。
   startTimer() {
     this.startTime = Date.now()
     this.timer = setInterval(() => {
@@ -90,8 +78,8 @@ Page({
     this.setData({ clicks, validCount, intervalBars, ripple: true })
     setTimeout(() => this.setData({ ripple: false }), 300)
 
-    if (this.mode === '12hour' && validCount >= 30) {
-      wx.showToast({ title: '已达标30次', icon: 'success' })
+    if (this.mode === '12hour' && validCount >= KICK_12H_GOAL) {
+      wx.showToast({ title: `已达标${KICK_12H_GOAL}次`, icon: 'success' })
       setTimeout(() => this.finish(), 800)
     }
 
@@ -110,6 +98,8 @@ Page({
 
   finish() {
     this.stopTimer()
+    // 即将 redirectTo 离开，先关闭返回拦截，避免系统弹窗干扰跳转
+    if (wx.disableAlertBeforeUnload) wx.disableAlertBeforeUnload()
     const { clicks, validCount, elapsedSec } = this.data
     const record = {
       id: storage.generateId(),
@@ -123,8 +113,8 @@ Page({
       elapsedSec
     }
 
-    // 使用全局变量传递数据，避免 URL 长度限制
-    _pendingRecord = record
+    // 通过独立模块中转，避免 result 页 require(Page 模块) 读取模块级变量
+    kickPending.set(record)
     wx.redirectTo({ url: '/pages/kick/result' })
   },
 
@@ -138,10 +128,3 @@ Page({
     })
   }
 })
-
-// 导出临时数据获取方法
-module.exports.getPendingRecord = function () {
-  const r = _pendingRecord
-  _pendingRecord = null
-  return r
-}

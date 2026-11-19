@@ -10,46 +10,46 @@
 
 .today-num {
   font-size: 40rpx;
-  font-weight: 700;
-  color: #ff8a80;
+  font-weight: 500;
+  color: var(--primary);
   line-height: 1.2;
 }
 
 .today-unit {
   font-size: 22rpx;
-  color: #999999;
+  color: var(--ink-3);
   margin-left: 4rpx;
 }
 
 .today-label {
   font-size: 22rpx;
-  color: #999999;
+  color: var(--ink-3);
   margin-top: 4rpx;
 }
 
 /* 类型切换 */
 .tab-bar {
   display: flex;
-  background: #ffffff;
-  border-radius: 16rpx;
+  background: var(--surface);
+  border-radius: var(--radius-md);
   padding: 8rpx;
   margin-bottom: 24rpx;
-  box-shadow: 0 4rpx 24rpx rgba(255, 138, 128, 0.08);
+  box-shadow: 0 4rpx 24rpx rgba(60, 122, 102, 0.08);
 }
 
 .tab-item {
   flex: 1;
   text-align: center;
   padding: 18rpx 0;
-  border-radius: 12rpx;
+  border-radius: var(--radius-md);
   font-size: 28rpx;
-  color: #666666;
+  color: var(--ink-2);
 }
 
 .tab-item.active {
-  background: linear-gradient(135deg, #ff8a80, #ffb4a2);
-  color: #ffffff;
-  font-weight: 600;
+  background: var(--primary);
+  color: var(--surface);
+  font-weight: 500;
 }
 
 /* 母乳计时 */
@@ -61,37 +61,37 @@
 
 .timer-side {
   flex: 1;
-  border: 2rpx solid #f0f0f0;
-  border-radius: 16rpx;
+  border: 1rpx solid var(--surface-3);
+  border-radius: var(--radius-md);
   padding: 32rpx 0;
   text-align: center;
 }
 
 .timer-side.running {
-  border-color: #ff8a80;
-  background: rgba(255, 138, 128, 0.06);
+  border-color: var(--primary);
+  background: rgba(60, 122, 102, 0.06);
 }
 
 .timer-label {
   font-size: 26rpx;
-  color: #666666;
+  color: var(--ink-2);
 }
 
 .timer-num {
   font-size: 56rpx;
-  font-weight: 700;
-  color: #333333;
+  font-weight: 500;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
   margin: 8rpx 0;
 }
 
 .timer-side.running .timer-num {
-  color: #ff8a80;
+  color: var(--primary);
 }
 
 .timer-action {
   font-size: 22rpx;
-  color: #999999;
+  color: var(--ink-3);
 }
 
 .timer-tip {
@@ -110,18 +110,18 @@
   flex: 1;
   text-align: center;
   padding: 18rpx 0;
-  border-radius: 12rpx;
-  background: #fff8f5;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   font-size: 28rpx;
-  color: #666666;
-  border: 2rpx solid transparent;
+  color: var(--ink-2);
+  border: 1rpx solid transparent;
 }
 
 .option-item.active {
-  color: #ff8a80;
-  border-color: #ff8a80;
-  background: rgba(255, 138, 128, 0.06);
-  font-weight: 600;
+  color: var(--primary);
+  border-color: var(--primary);
+  background: rgba(60, 122, 102, 0.06);
+  font-weight: 500;
 }
 
 /* 记录列表 */
@@ -129,7 +129,7 @@
   display: flex;
   align-items: center;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f5f5f5;
+  border-bottom: 1rpx solid var(--surface-3);
 }
 
 .record-item:last-child {
@@ -137,19 +137,19 @@
 }
 
 .record-time {
-  color: #999999;
+  color: var(--ink-3);
   font-size: 26rpx;
   width: 100rpx;
 }
 
 .record-summary {
   flex: 1;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 28rpx;
 }
 
 .record-delete {
-  color: #ef5350;
+  color: var(--danger);
   font-size: 26rpx;
   padding: 8rpx 0 8rpx 16rpx;
 }

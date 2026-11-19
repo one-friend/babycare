@@ -1,0 +1,120 @@
+/* 宝宝共享空间：只用 app.wxss 的 Sage Dawn token，不写死颜色 */
+
+.family-note {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+
+.family-note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+.family-dot {
+  flex-shrink: 0;
+  width: 8rpx;
+  height: 8rpx;
+  margin-top: 14rpx;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.family-tip {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  line-height: 1.65;
+  margin-top: 16rpx;
+}
+
+.family-member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.family-member:last-child {
+  border-bottom: none;
+}
+
+.family-member-name {
+  font-size: 28rpx;
+  color: var(--ink);
+}
+
+.family-member-tag {
+  font-size: 22rpx;
+  color: var(--primary);
+  margin-left: 12rpx;
+}
+
+.family-member-remove {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  padding: 8rpx 16rpx;
+}
+
+.family-code {
+  font-size: 48rpx;
+  font-weight: 500;
+  letter-spacing: 8rpx;
+  color: var(--ink);
+  text-align: center;
+  padding: 24rpx 0 8rpx;
+}
+
+.family-code-input {
+  letter-spacing: 4rpx;
+}
+
+.family-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.family-actions .btn-primary,
+.family-actions .btn-secondary {
+  flex: 1;
+  margin: 0;
+}
+
+.family-invite-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40rpx;
+  margin-top: 24rpx;
+}
+
+.family-link {
+  font-size: 24rpx;
+  color: var(--primary);
+  padding: 8rpx 12rpx;
+}
+
+.family-link-danger {
+  color: var(--danger);
+}
+
+.family-notice {
+  margin-top: 24rpx;
+}
+
+.danger-btn {
+  display: inline-block;
+  color: var(--danger);
+  font-size: 26rpx;
+  font-weight: 500;
+  padding: 14rpx 32rpx;
+  border: 1rpx solid var(--danger);
+  background: var(--danger-soft);
+  border-radius: var(--radius-pill);
+  margin-top: 24rpx;
+}

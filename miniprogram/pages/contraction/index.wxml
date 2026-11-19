@@ -2,21 +2,21 @@
   <view class="card">
     <view class="card-title">511 法则</view>
     <view class="rule-text">间隔 ≤ 5 分钟 · 持续 ≥ 1 分钟 · 持续 1 小时 → 建议入院</view>
-    <view class="status-tag {{analysis.level === 'danger' ? 'danger' : analysis.level === 'warning' ? 'warning' : 'success'}}">
+    <view class="status-tag {{sessions.length ? (analysis.level === 'danger' ? 'danger' : analysis.level === 'warning' ? 'warning' : 'success') : 'info'}}">
       {{analysis.message}}
     </view>
   </view>
 
-  <button class="btn-primary btn-block" bindtap="startSession">开始记录宫缩</button>
+  <button class="btn-primary btn-block" bindtap="startSession" hover-class="button-hover">开始记录宫缩</button>
 
   <view class="card" wx:if="{{intervalData.length}}">
     <view class="card-title">间隔趋势（秒）</view>
-    <mini-chart canvasId="contractionInterval" type="line" data="{{intervalData}}" width="620" height="180" color="#80CBC4" />
+    <mini-chart canvasId="contractionInterval" type="line" data="{{intervalData}}" width="620" height="180" color="#3E8E6E" />
   </view>
 
   <view class="card" wx:if="{{durationData.length}}">
     <view class="card-title">持续时间（秒）</view>
-    <mini-chart canvasId="contractionDuration" type="bar" data="{{durationData}}" width="620" height="180" color="#FF8A80" />
+    <mini-chart canvasId="contractionDuration" type="bar" data="{{durationData}}" width="620" height="180" color="#3C7A66" />
   </view>
 
   <view class="card">

@@ -1,21 +1,27 @@
 const { TOOL_GROUPS } = require('../../utils/constants')
+const { ENABLED_STAGES } = require('../../utils/features')
 const storage = require('../../utils/storage')
 
-// 档案阶段 → 工具分组
+// 档案阶段 → 工具分组（备孕入口由 features.js 统一关闭）
 const STAGE_GROUP = {
-  preconception: 'preconception',
   pregnant: 'pregnancy',
   postpartum: 'postpartum'
 }
 
+const TOOL_COUNT = TOOL_GROUPS.reduce((n, g) => n + g.tools.length, 0)
+
 Page({
   data: {
-    groups: []
+    groups: [],
+    toolCount: TOOL_COUNT,
+    currentTitle: ''
   },
 
   onShow() {
     const profile = storage.getProfile()
-    const currentGroup = (profile && STAGE_GROUP[profile.stage]) || 'pregnancy'
+    const stage =
+      profile && ENABLED_STAGES.indexOf(profile.stage) !== -1 ? profile.stage : 'pregnant'
+    const currentGroup = STAGE_GROUP[stage]
     // 当前阶段分组置顶并展开，其余折叠；空分组不展示
     const groups = TOOL_GROUPS.filter((g) => g.tools.length)
       .map((g) =>
@@ -25,7 +31,12 @@ Page({
         })
       )
       .sort((a, b) => (a.isCurrent === b.isCurrent ? 0 : a.isCurrent ? -1 : 1))
-    this.setData({ groups })
+    const current = groups.find((g) => g.isCurrent)
+    this.setData({
+      groups,
+      toolCount: TOOL_COUNT,
+      currentTitle: current ? current.title : ''
+    })
   },
 
   toggleGroup(e) {

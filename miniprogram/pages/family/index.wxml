@@ -1,0 +1,90 @@
+<view class="container">
+  <view class="section-head rise-in">
+    <view>
+      <view class="eyebrow">FAMILY</view>
+      <view class="section-title">宝宝共享空间</view>
+    </view>
+  </view>
+
+  <view class="card rise-in">
+    <view class="card-title">一起记，一起看</view>
+    <view class="family-note">全家共用一个宝宝档案，谁记的都能被看到，记录上会标明作者。</view>
+    <view class="family-note-row"><view class="family-dot"></view><view class="family-note">共享：喂养、尿布、睡眠、生长、疫苗、里程碑</view></view>
+    <view class="family-note-row"><view class="family-dot"></view><view class="family-note">仅自己可见：孕期与备孕记录、待产包、产假配置、个人偏好</view></view>
+  </view>
+
+  <view wx:if="{{!enabled}}" class="notice warning rise-in">共享功能当前未开放</view>
+
+  <block wx:if="{{!active}}">
+    <view class="card rise-in">
+      <view class="card-title">创建空间</view>
+      <view class="form-item">
+        <view class="form-label">你的称呼</view>
+        <input class="form-input" value="{{nickname}}" bindinput="onNickname" placeholder="如：妈妈 / 爸爸" placeholder-class="form-placeholder" maxlength="12" />
+        <view class="form-hint">成员列表里显示这个名字</view>
+      </view>
+      <button class="btn-primary btn-block" disabled="{{!canCreate || busy}}" bindtap="createSpace" hover-class="button-hover">{{busy ? '创建中…' : (canCreate ? '创建宝宝空间' : '设置产后档案后可创建')}}</button>
+      <view wx:if="{{!canCreate}}" class="family-tip">孕期数据不共享，宝宝出生后再创建空间即可。</view>
+    </view>
+
+    <view class="card rise-in">
+      <view class="card-title">加入家人的空间</view>
+      <view class="form-item">
+        <view class="form-label">邀请码</view>
+        <input class="form-input family-code-input" value="{{joinCode}}" bindinput="onCode" placeholder="6 位邀请码" placeholder-class="form-placeholder" maxlength="6" />
+      </view>
+      <button class="btn-secondary btn-block" disabled="{{busy}}" bindtap="joinSpace" hover-class="button-hover">加入空间</button>
+      <view class="family-tip">也可以直接点家人分享的小程序卡片，邀请码会自动填好。</view>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="card rise-in">
+      <view class="card-head">
+        <view class="card-title">空间成员</view>
+        <view class="status-tag info">{{members.length}} 人</view>
+      </view>
+      <view wx:if="{{loading}}" class="text-muted text-small">正在读取空间信息…</view>
+      <view wx:for="{{members}}" wx:key="openid" class="family-member">
+        <view>
+          <text class="family-member-name">{{item.nickname}}</text>
+          <text wx:if="{{item.isMe}}" class="family-member-tag">我</text>
+          <text wx:if="{{item.owner}}" class="family-member-tag">创建者</text>
+        </view>
+        <view wx:if="{{isOwner && !item.isMe}}" class="family-member-remove" data-openid="{{item.openid}}" bindtap="removeMember">移除</view>
+      </view>
+    </view>
+
+    <view wx:if="{{isOwner}}" class="card rise-in">
+      <view class="card-title">邀请家人</view>
+      <view wx:if="{{inviteCode}}">
+        <view class="family-code">{{inviteCode}}</view>
+        <view class="family-tip">24 小时内可邀请多位家人，空间最多 8 人。</view>
+        <view class="family-actions">
+          <button class="btn-secondary" bindtap="copyCode" hover-class="button-hover">复制邀请码</button>
+          <button class="btn-primary" open-type="share" hover-class="button-hover">分享给家人</button>
+        </view>
+        <view class="family-invite-links">
+          <view class="family-link" bindtap="makeInvite">换一个新码</view>
+          <view class="family-link family-link-danger" bindtap="revokeInvite">作废邀请码</view>
+        </view>
+        <view class="family-tip">换码或作废后，之前分享出去的旧码立即失效；随时可以重新生成。</view>
+      </view>
+      <block wx:else>
+        <view class="family-tip">生成一个 6 位邀请码，24 小时内多位家人都能用它加入。</view>
+        <button class="btn-secondary btn-block" disabled="{{busy}}" bindtap="makeInvite" hover-class="button-hover">生成邀请码</button>
+      </block>
+    </view>
+
+    <view class="card rise-in">
+      <view class="card-title">空间管理</view>
+      <view class="family-tip">只有创建者能改宝宝档案与疫苗方案；提醒间隔所有成员都能调。</view>
+      <view class="danger-btn" bindtap="onExitTap">{{isOwner ? '解散空间' : '退出空间'}}</view>
+    </view>
+  </block>
+
+  <view wx:if="{{notice}}" class="notice warning family-notice">{{notice}}</view>
+
+  <view class="disclaimer">
+    共享记录仅用于家庭内部记录，不构成医疗建议。解散空间会删除云端共同记录，且不可恢复。
+  </view>
+</view>

@@ -3,8 +3,8 @@ Component({
     progress: { type: Number, value: 0 },
     size: { type: Number, value: 200 },
     strokeWidth: { type: Number, value: 12 },
-    color: { type: String, value: '#FF8A80' },
-    bgColor: { type: String, value: '#FFE0DB' },
+    color: { type: String, value: '#3C7A66' },
+    bgColor: { type: String, value: '#DDE6DC' },
     showText: { type: Boolean, value: true }
   },
 

@@ -1,5 +1,6 @@
 const storage = require('../../utils/storage')
-const { getTodaySummary, formatMinutes } = require('../../utils/baby')
+const prefs = require('../../utils/prefs')
+const { getTodaySummary } = require('../../utils/baby')
 const { formatDate, formatTime, formatDuration } = require('../../utils/date')
 
 const MILK_TYPES = [
@@ -36,15 +37,29 @@ Page({
     reactions: REACTIONS,
     // 列表与摘要
     records: [],
-    summary: {}
+    summary: {},
+    todayStats: []
   },
 
   _timer: null,
   _runningSince: 0,
+  _prefsLoaded: false,
+  _timeTouched: false,
 
   onShow() {
-    const today = formatDate(new Date())
-    this.setData({ today, bottleTime: this.data.bottleTime || formatTime(new Date()) })
+    const now = new Date()
+    const patch = { today: formatDate(now) }
+    // 首次进入按上次用法预填；同一实例再次 onShow 时保留用户正在编辑的内容
+    if (!this._prefsLoaded) {
+      const feeding = prefs.getLastUsed().feeding
+      patch.tab = feeding.tab
+      patch.milkType = feeding.milkType
+      patch.amountMl = feeding.amountMl ? String(feeding.amountMl) : ''
+      this._prefsLoaded = true
+    }
+    // 时间永远取当前；用户手动改过则保留，直到这一笔保存完
+    patch.bottleTime = this._timeTouched ? this.data.bottleTime : formatTime(now)
+    this.setData(patch)
     this.loadRecords()
   },
 
@@ -61,8 +76,20 @@ Page({
     const todayRecords = feedings
       .filter((f) => f.date === this.data.today)
       .map((f) => Object.assign({}, f, { summary: this.buildSummary(f) }))
-    const summary = getTodaySummary(feedings, storage.getDiapers(), storage.getSleeps(), this.data.today)
-    this.setData({ records: todayRecords, summary })
+    const summary = getTodaySummary(feedings, [], [], this.data.today)
+
+    // 摘要只列真正记过的项；上次喂奶若来自昨天则改显示日期，避免误读成今天
+    const todayStats = []
+    if (summary.feedCount > 0) todayStats.push({ label: '今日喂养', value: summary.feedCount + ' 次' })
+    if (summary.breastMin > 0) todayStats.push({ label: '母乳', value: summary.breastMin + ' 分' })
+    if (summary.bottleMl > 0) todayStats.push({ label: '瓶喂', value: summary.bottleMl + ' ml' })
+    if (summary.lastFeedTime) {
+      todayStats.push({
+        label: summary.lastFeedIsToday ? '上次喂奶' : '上次喂奶（非今日）',
+        value: summary.lastFeedIsToday ? summary.lastFeedTime : summary.lastFeedDate.slice(5)
+      })
+    }
+    this.setData({ records: todayRecords, summary, todayStats })
   },
 
   buildSummary(f) {
@@ -81,7 +108,9 @@ Page({
   },
 
   switchTab(e) {
-    this.setData({ tab: e.currentTarget.dataset.tab })
+    const tab = e.currentTarget.dataset.tab
+    this.setData({ tab })
+    prefs.updateLastUsed({ feeding: { tab } })
   },
 
   // ---------- 母乳双侧计时 ----------
@@ -155,6 +184,7 @@ Page({
       rightMin: Math.round(rightSec / 60)
     })
     this.setData({ leftSec: 0, rightSec: 0, leftText: '00:00', rightText: '00:00', firstStartTime: '' })
+    prefs.updateLastUsed({ feeding: { tab: 'breast' } })
     wx.showToast({ title: '已保存 🍼' })
     this.loadRecords()
   },
@@ -166,11 +196,14 @@ Page({
   },
 
   onTimeChange(e) {
+    this._timeTouched = true
     this.setData({ bottleTime: e.detail.value })
   },
 
   selectMilkType(e) {
-    this.setData({ milkType: e.currentTarget.dataset.key })
+    const milkType = e.currentTarget.dataset.key
+    this.setData({ milkType })
+    prefs.updateLastUsed({ feeding: { milkType } })
   },
 
   selectReaction(e) {
@@ -183,15 +216,19 @@ Page({
       wx.showToast({ title: '奶量请填写 5~400 ml', icon: 'none' })
       return
     }
+    const milkType = this.data.milkType
     storage.saveFeeding({
       id: storage.generateId(),
       type: 'bottle',
       date: this.data.today,
       startTime: this.data.bottleTime || formatTime(new Date()),
       amountMl: amount,
-      milkType: this.data.milkType
+      milkType
     })
-    this.setData({ amountMl: '' })
+    // 奶量保留为下一笔的预填值，连记两笔不必重填；时间回到当前
+    prefs.updateLastUsed({ feeding: { tab: 'bottle', milkType, amountMl: amount } })
+    this._timeTouched = false
+    this.setData({ amountMl: String(amount), bottleTime: formatTime(new Date()) })
     wx.showToast({ title: '已保存 🍼' })
     this.loadRecords()
   },
@@ -210,6 +247,7 @@ Page({
       reaction: this.data.reaction
     })
     this.setData({ food: '' })
+    prefs.updateLastUsed({ feeding: { tab: 'solid' } })
     wx.showToast({ title: '已保存 🥣' })
     this.loadRecords()
   },
@@ -219,7 +257,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: '确定删除这条喂养记录吗？',
-      confirmColor: '#EF5350',
+      confirmColor: '#C45B53',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteFeeding(id)

@@ -1,26 +1,46 @@
 <view class="container">
-  <view wx:for="{{groups}}" wx:key="id" class="tool-group">
+  <view class="page-head rise-in">
+    <view class="eyebrow">TOOLKIT</view>
+    <view class="page-title">工具箱</view>
+    <view class="page-desc">共 {{toolCount}} 个工具 · 当前阶段「{{currentTitle}}」已为你置顶</view>
+  </view>
+
+  <view wx:for="{{groups}}" wx:key="id" class="tool-group rise-in">
     <view class="group-header" data-id="{{item.id}}" bindtap="toggleGroup">
-      <view class="group-title">
-        {{item.title}}
-        <text wx:if="{{item.isCurrent}}" class="group-current">当前阶段</text>
+      <view class="group-heading">
+        <view class="group-index">0{{index + 1}}</view>
+        <view class="group-heading-text">
+          <view class="group-title">{{item.title}}</view>
+          <view class="group-count">{{item.tools.length}} 个工具</view>
+        </view>
       </view>
-      <view class="group-arrow {{item.expanded ? 'open' : ''}}">›</view>
+      <view class="group-right">
+        <text wx:if="{{item.isCurrent}}" class="badge">当前阶段</text>
+        <view class="group-arrow {{item.expanded ? 'open' : ''}}">›</view>
+      </view>
     </view>
+
     <view class="tools-grid" wx:if="{{item.expanded}}">
       <view
         wx:for="{{item.tools}}"
         wx:for-item="tool"
         wx:key="id"
         class="tool-item"
-        style="border-color: {{tool.color}}20; background: {{tool.color}}10;"
         data-path="{{tool.path}}"
         bindtap="goTool"
+        hover-class="tool-item-hover"
       >
-        <view class="tool-icon">{{tool.icon}}</view>
+        <view
+          class="tool-icon-wrap"
+          style="background: {{tool.color}}1A; border-color: {{tool.color}}38;"
+        >
+          <text class="tool-icon">{{tool.icon}}</text>
+        </view>
         <view class="tool-name">{{tool.name}}</view>
         <view wx:if="{{tool.badge}}" class="tool-badge">{{tool.badge}}</view>
       </view>
     </view>
   </view>
+
+  <view class="disclaimer">所有计算与建议仅供参考，不能替代医疗诊断。</view>
 </view>

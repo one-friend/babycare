@@ -32,7 +32,7 @@ Component({
     labels: { type: Array, value: [] },
     width: { type: Number, value: 600 },
     height: { type: Number, value: 200 },
-    color: { type: String, value: '#FF8A80' },
+    color: { type: String, value: '#3C7A66' },
     fillColor: { type: String, value: 'rgba(255,138,128,0.12)' },
     showAxis: { type: Boolean, value: false },
     unit: { type: String, value: '' }
@@ -116,10 +116,10 @@ Component({
           ctx.beginPath()
           ctx.moveTo(pad.l, y)
           ctx.lineTo(W - pad.r, y)
-          ctx.strokeStyle = '#F0EBE8'
+          ctx.strokeStyle = '#DDE6DC'
           ctx.lineWidth = 1
           ctx.stroke()
-          ctx.fillStyle = '#BBBBBB'
+          ctx.fillStyle = '#93A39A'
           ctx.font = '9px sans-serif'
           ctx.textAlign = 'right'
           ctx.textBaseline = 'middle'
@@ -131,7 +131,7 @@ Component({
       ctx.beginPath()
       ctx.moveTo(pad.l, H - pad.b)
       ctx.lineTo(W - pad.r, H - pad.b)
-      ctx.strokeStyle = '#E5DEDA'
+      ctx.strokeStyle = '#DDE6DC'
       ctx.lineWidth = 1
       ctx.stroke()
 
@@ -184,7 +184,7 @@ Component({
 
       // X 轴标签（带轴时自动抽稀，避免拥挤）
       if (labels && labels.length) {
-        ctx.fillStyle = '#BBBBBB'
+        ctx.fillStyle = '#93A39A'
         ctx.font = '9px sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'top'

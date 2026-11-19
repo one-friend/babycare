@@ -1,5 +1,5 @@
 {
-  "description": "母婴助手微信小程序",
+  "description": "慢慢记微信小程序",
   "packOptions": {
     "ignore": [],
     "include": []
@@ -56,5 +56,6 @@
     "tabSize": 2
   },
   "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
   "simulatorPluginLibVersion": {}
 }

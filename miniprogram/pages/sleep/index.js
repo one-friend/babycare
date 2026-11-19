@@ -1,6 +1,6 @@
 const storage = require('../../utils/storage')
-const { getSleepKind, formatMinutes } = require('../../utils/baby')
-const { formatDate, formatTime, formatDateTime } = require('../../utils/date')
+const { getSleepKind, formatMinutes, getTodaySummary } = require('../../utils/baby')
+const { formatDate, formatTime, formatDateTime, parseDateTime } = require('../../utils/date')
 
 Page({
   data: {
@@ -14,8 +14,8 @@ Page({
     endTime: '',
     // 统计与历史
     todayTotalText: '',
-    nightMin: 0,
-    napMin: 0,
+    todayTotalMin: 0,
+    sleepCount: 0,
     records: []
   },
 
@@ -57,19 +57,19 @@ Page({
         })
       )
 
-    const todaySleeps = sleeps.filter((s) => s.date === today && s.endTime)
-    const totalMin = todaySleeps.reduce((sum, s) => sum + (s.durationMin || 0), 0)
-    const nightMin = todaySleeps.filter((s) => s.kind === 'night').reduce((sum, s) => sum + s.durationMin, 0)
-    const napMin = todaySleeps.filter((s) => s.kind === 'nap').reduce((sum, s) => sum + s.durationMin, 0)
+    // 统计口径统一走 getTodaySummary，与首页头图、今日明细保持一致
+    const stats = getTodaySummary([], [], sleeps, today)
 
     this.setData({
       today,
       ongoing,
       ongoingKind: ongoing ? KIND_LABELS[getSleepKind(ongoing.startTime)] : '',
       records,
-      todayTotalText: formatMinutes(totalMin) || '0 分钟',
-      nightText: formatMinutes(nightMin) || '0 分钟',
-      napText: formatMinutes(napMin) || '0 分钟'
+      todayTotalText: stats.sleepText,
+      todayTotalMin: stats.sleepMin,
+      sleepCount: stats.sleepCount,
+      nightText: stats.nightText,
+      napText: stats.napText
     })
     this.updateOngoingText()
   },
@@ -89,13 +89,19 @@ Page({
   updateOngoingText() {
     const { ongoing } = this.data
     if (!ongoing) return
-    const start = new Date(`${ongoing.date}T${ongoing.startTime}`)
+    const start = parseDateTime(`${ongoing.date} ${ongoing.startTime}`)
+    if (!start) return
     const min = Math.max(0, Math.floor((Date.now() - start.getTime()) / 60000))
     this.setData({ ongoingText: formatMinutes(min) })
   },
 
   // 宝宝睡着了
   startSleep() {
+    const ongoing = storage.getSleeps().find((s) => !s.endTime)
+    if (ongoing) {
+      wx.showToast({ title: '已有进行中的睡眠', icon: 'none' })
+      return
+    }
     const now = new Date()
     storage.saveSleep({
       id: storage.generateId(),
@@ -114,7 +120,11 @@ Page({
     const { ongoing } = this.data
     if (!ongoing) return
     const now = new Date()
-    const start = new Date(`${ongoing.date}T${ongoing.startTime}`)
+    const start = parseDateTime(`${ongoing.date} ${ongoing.startTime}`)
+    if (!start) {
+      wx.showToast({ title: '入睡时间无效', icon: 'none' })
+      return
+    }
     const durationMin = Math.max(1, Math.round((now.getTime() - start.getTime()) / 60000))
     storage.saveSleep(
       Object.assign({}, ongoing, {
@@ -138,10 +148,14 @@ Page({
       wx.showToast({ title: '请完整选择时间', icon: 'none' })
       return
     }
-    const start = new Date(`${manualDate}T${startTime}`)
-    let end = new Date(`${manualDate}T${endTime}`)
-    if (end <= start) end = new Date(end.getTime() + 24 * 60 * 60 * 1000)
-    const durationMin = Math.round((end - start) / 60000)
+    const start = parseDateTime(`${manualDate} ${startTime}`)
+    let end = parseDateTime(`${manualDate} ${endTime}`)
+    if (!start || !end) {
+      wx.showToast({ title: '时间格式无效', icon: 'none' })
+      return
+    }
+    if (end.getTime() <= start.getTime()) end = new Date(end.getTime() + 24 * 60 * 60 * 1000)
+    const durationMin = Math.round((end.getTime() - start.getTime()) / 60000)
     if (durationMin > 20 * 60) {
       wx.showToast({ title: '时长超过 20 小时，请确认', icon: 'none' })
       return
@@ -163,7 +177,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: '确定删除这条睡眠记录吗？',
-      confirmColor: '#EF5350',
+      confirmColor: '#C45B53',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteSleep(id)

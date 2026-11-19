@@ -7,14 +7,14 @@
   flex: 1;
   text-align: center;
   padding: 20rpx;
-  border-radius: 12rpx;
-  background: #fff8f5;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   font-size: 28rpx;
 }
 
 .type-btn.active {
-  background: #ff8a80;
-  color: #fff;
+  background: var(--primary);
+  color: var(--surface);
 }
 
 .setting-row {
@@ -30,42 +30,42 @@
 
 .result-line {
   font-size: 26rpx;
-  color: #666;
+  color: var(--ink-2);
   margin-top: 12rpx;
 }
 
 .countdown {
   margin-top: 24rpx;
   font-size: 28rpx;
-  color: #ff8a80;
-  font-weight: 600;
+  color: var(--primary);
+  font-weight: 500;
 }
 
 .form-hint {
   font-size: 22rpx;
-  color: #bbbbbb;
+  color: var(--ink-3);
   margin-top: 12rpx;
 }
 
 .plan-tip {
   font-size: 26rpx;
-  color: #ef6c00;
-  background: #fff8e1;
-  border-radius: 12rpx;
+  color: var(--warning);
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
   padding: 16rpx 24rpx;
   margin-bottom: 24rpx;
 }
 
 .plan-row {
-  border: 2rpx solid #f0e6e0;
-  border-radius: 12rpx;
+  border: 1rpx solid var(--surface-2);
+  border-radius: var(--radius-md);
   padding: 20rpx 24rpx;
   margin-bottom: 16rpx;
 }
 
 .plan-row.plan-best {
-  border-color: #ff8a80;
-  background: rgba(255, 138, 128, 0.06);
+  border-color: var(--primary);
+  background: rgba(60, 122, 102, 0.06);
 }
 
 .plan-head {
@@ -77,16 +77,16 @@
 
 .plan-dates {
   font-size: 28rpx;
-  font-weight: 600;
-  color: #333;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .plan-badge {
   flex-shrink: 0;
   font-size: 20rpx;
-  color: #ffffff;
-  background: linear-gradient(135deg, #ff8a80, #ffb4a2);
-  border-radius: 16rpx;
+  color: var(--surface);
+  background: var(--primary);
+  border-radius: var(--radius-md);
   padding: 4rpx 16rpx;
   margin-left: 16rpx;
 }
@@ -96,7 +96,7 @@
   flex-wrap: wrap;
   gap: 24rpx;
   font-size: 24rpx;
-  color: #888;
+  color: var(--ink-3);
   margin-bottom: 12rpx;
 }
 
@@ -108,24 +108,24 @@
 
 .plan-holidays {
   font-size: 22rpx;
-  color: #bbbbbb;
+  color: var(--ink-3);
 }
 
 .plan-total {
   flex-shrink: 0;
   font-size: 26rpx;
-  color: #666;
+  color: var(--ink-2);
   margin-left: 16rpx;
 }
 
 .plan-total-best {
-  color: #ff8a80;
-  font-weight: 700;
+  color: var(--primary);
+  font-weight: 500;
 }
 
 .plan-note {
   font-size: 22rpx;
-  color: #bbbbbb;
+  color: var(--ink-3);
   line-height: 1.6;
   margin-top: 8rpx;
 }

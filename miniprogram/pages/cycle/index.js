@@ -1,8 +1,17 @@
+const { FEATURES } = require('../../utils/features')
 const storage = require('../../utils/storage')
 const { getCycleInfo, getDayType } = require('../../utils/cycle')
 const { formatDate, parseDate, addDays, diffDays } = require('../../utils/date')
 
 Page({
+  onLoad() {
+    // 备孕入口暂不开放：即使通过历史记录/直接路径进入也引导回工具页
+    if (!FEATURES.preconception) {
+      wx.showToast({ title: '备孕功能暂未开放', icon: 'none' })
+      setTimeout(() => wx.switchTab({ url: '/pages/tools/tools' }), 600)
+    }
+  },
+
   data: {
     today: '',
     info: {},
@@ -180,7 +189,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: `确定删除 ${date} 开始的经期记录吗？`,
-      confirmColor: '#EF5350',
+      confirmColor: '#C45B53',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteCycle(id)
@@ -208,7 +217,7 @@ Page({
       title: '确认怀孕 🎉',
       content: `将按末次月经 ${lmpText} 推算预产期并切换到孕期模式，历史经期记录会保留。`,
       confirmText: '进入孕期',
-      confirmColor: '#FF8A80',
+      confirmColor: '#3C7A66',
       success: (res) => {
         if (!res.confirm) return
         if (!info.lastPeriodStart) {

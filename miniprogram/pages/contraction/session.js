@@ -16,6 +16,13 @@ Page({
   currentStart: null,
   lastEnd: null,
 
+  onLoad() {
+    // 用小程序官方的返回拦截替代无效的 onBackPress（非生命周期）
+    if (wx.enableAlertBeforeUnload) {
+      wx.enableAlertBeforeUnload({ message: '本次宫缩记录尚未保存，确定离开吗？' })
+    }
+  },
+
   onShow() {
     // 从后台恢复
   },
@@ -26,15 +33,8 @@ Page({
 
   onUnload() {
     this.clearTimer()
-  },
-
-  // 拦截返回键，有记录时弹确认
-  onBackPress() {
-    if (this.data.records.length > 0) {
-      this.confirmEnd()
-      return true
-    }
-    return false
+    // 页面销毁时兜底关闭拦截，避免影响其它页面
+    if (wx.disableAlertBeforeUnload) wx.disableAlertBeforeUnload()
   },
 
   clearTimer() {
@@ -75,9 +75,10 @@ Page({
     }
     this.lastEnd = end
 
+    // 写成 "YYYY-MM-DDTHH:mm" 的 ISO 风格，避免 iOS 无法解析 "YYYY-MM-DD HH:mm"
     const record = {
-      startTime: formatDateTime(this.currentStart),
-      endTime: formatDateTime(end),
+      startTime: formatDateTime(this.currentStart).replace(' ', 'T'),
+      endTime: formatDateTime(end).replace(' ', 'T'),
       durationSec,
       intervalSec,
       intensity: this.data.intensity
@@ -111,6 +112,8 @@ Page({
       date: formatDate(new Date()),
       records: this.data.records
     })
+    // 已保存，关闭返回拦截，避免 navigateBack 再次提醒
+    if (wx.disableAlertBeforeUnload) wx.disableAlertBeforeUnload()
     wx.showToast({ title: '已保存' })
     setTimeout(() => wx.navigateBack(), 600)
   },

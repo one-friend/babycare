@@ -29,17 +29,17 @@
     </view>
     <view class="form-item">
       <text class="form-label">体重 (kg)</text>
-      <input class="form-input" type="digit" placeholder="如 7.5" value="{{weight}}" data-field="weight" bindinput="onInput" />
+      <input class="form-input" type="digit" placeholder="如 7.5" value="{{weight}}" data-field="weight" bindinput="onInput" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">身高 (cm)</text>
-      <input class="form-input" type="digit" placeholder="如 68" value="{{height}}" data-field="height" bindinput="onInput" />
+      <input class="form-input" type="digit" placeholder="如 68" value="{{height}}" data-field="height" bindinput="onInput" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">头围 (cm，选填)</text>
-      <input class="form-input" type="digit" placeholder="如 43" value="{{head}}" data-field="head" bindinput="onInput" />
+      <input class="form-input" type="digit" placeholder="如 43" value="{{head}}" data-field="head" bindinput="onInput" placeholder-class="form-placeholder" />
     </view>
-    <button class="btn-primary btn-block" bindtap="save">{{isUpdate ? '更新当日记录' : '保存'}}</button>
+    <button class="btn-primary btn-block" bindtap="save" hover-class="button-hover">{{isUpdate ? '更新当日记录' : '保存'}}</button>
   </view>
 
   <!-- 曲线 -->
@@ -57,8 +57,8 @@
       labels="{{chartLabels}}"
       width="620"
       height="220"
-      color="#9575CD"
-      fillColor="rgba(149,117,205,0.12)"
+      color="#D3905E"
+      fillColor="rgba(124, 147, 184,0.12)"
       showAxis="{{true}}"
       unit="{{chartMetric === 'weight' ? 'kg' : 'cm'}}"
     />

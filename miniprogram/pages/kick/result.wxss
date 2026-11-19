@@ -7,16 +7,16 @@
 }
 
 .result-card .status-tag.success {
-  background: rgba(128, 203, 196, 0.15);
-  color: #80cbc4;
+  background: rgba(62, 142, 110, 0.15);
+  color: var(--success);
 }
 
 .result-card .status-tag.warning {
-  background: rgba(255, 213, 79, 0.2);
-  color: #f9a825;
+  background: rgba(192, 134, 45, 0.2);
+  color: var(--warning);
 }
 
 .result-card .status-tag.danger {
-  background: rgba(239, 83, 80, 0.12);
-  color: #ef5350;
+  background: rgba(196, 91, 83, 0.12);
+  color: var(--danger);
 }

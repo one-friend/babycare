@@ -1,11 +1,14 @@
 const storage = require('../../utils/storage')
 const { calcMaternityLeave, buildLeavePlans } = require('../../utils/formulas')
 const { diffDays, formatDate, addDays, parseDate } = require('../../utils/date')
+const { PROVINCES } = require('../../utils/constants')
 
 Page({
   data: {
     dueDate: '',
     baseDays: 158,
+    provinceName: '',
+    policyHint: '',
     paternityDays: 15,
     deliveryType: 'natural',
     difficult: false,
@@ -22,12 +25,23 @@ Page({
   onLoad() {
     const profile = storage.getProfile()
     const saved = storage.getMaternityLeaveConfig()
-    const dueDate = saved?.dueDate || profile?.dueDate || formatDate(addDays(new Date(), 55))
+    // 没有档案预产期时留空由用户选择，不再拿「今天 +55 天」伪造一个日期
+    const dueDate = saved?.dueDate || profile?.dueDate || ''
+
+    // 省份政策自动带入：国家基础 98 天 + 地方奖励假
+    const provinceName = profile?.province || ''
+    const policy = PROVINCES.find((p) => p.name === provinceName)
+    const policyBaseDays = policy ? 98 + policy.extraDays : null
+    const policyHint = policy
+      ? `${policy.name}：国家基础 98 天 + 地方奖励假 ${policy.extraDays} 天 = ${policyBaseDays} 天，陪产假 ${policy.paternityDays} 天（可手动修改）`
+      : '档案中未设置省份，已按常见 158 天预填，请按所在地政策核对'
 
     this.setData({
       dueDate,
-      baseDays: saved?.baseDays || 158,
-      paternityDays: saved?.paternityDays ?? 15,
+      provinceName,
+      policyHint,
+      baseDays: saved?.baseDays || policyBaseDays || 158,
+      paternityDays: saved?.paternityDays ?? (policy ? policy.paternityDays : 15),
       deliveryType: saved?.deliveryType || 'natural',
       difficult: saved?.difficult || false,
       multipleCount: saved?.multipleCount || 1

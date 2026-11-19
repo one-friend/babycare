@@ -22,6 +22,24 @@ function parseDate(str) {
   return new Date(parts[0], parts[1] - 1, parts[2])
 }
 
+// iOS 安全的时间解析：兼容 'YYYY-MM-DD HH:mm'、ISO、'YYYY/MM/DD HH:mm:ss' 与 Date
+function parseDateTime(value) {
+  if (!value) return null
+  if (value instanceof Date) return isNaN(value.getTime()) ? null : value
+  const cleaned = String(value).trim()
+    .replace(/-/g, '/')
+    .replace('T', ' ')
+    .replace(/\.\d+/, '')
+    .replace(/(Z|[+-]\d{2}:?\d{2})$/, '')
+  const m = cleaned.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/)
+  if (!m) return null
+  const d = new Date(
+    Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+    Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)
+  )
+  return isNaN(d.getTime()) ? null : d
+}
+
 function addDays(date, days) {
   const d = new Date(date)
   d.setDate(d.getDate() + days)
@@ -38,8 +56,11 @@ function addMonths(date, months) {
 }
 
 function diffDays(from, to) {
-  const a = new Date(from.getFullYear(), from.getMonth(), from.getDate())
-  const b = new Date(to.getFullYear(), to.getMonth(), to.getDate())
+  const f = typeof from === 'string' ? (parseDate(from) || parseDateTime(from)) : from
+  const t = typeof to === 'string' ? (parseDate(to) || parseDateTime(to)) : to
+  if (!f || !t) return 0
+  const a = new Date(f.getFullYear(), f.getMonth(), f.getDate())
+  const b = new Date(t.getFullYear(), t.getMonth(), t.getDate())
   return Math.round((b - a) / (24 * 60 * 60 * 1000))
 }
 
@@ -81,6 +102,7 @@ module.exports = {
   formatTime,
   formatDateTime,
   parseDate,
+  parseDateTime,
   addDays,
   addMonths,
   diffDays,

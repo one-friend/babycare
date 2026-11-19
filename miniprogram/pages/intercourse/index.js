@@ -1,8 +1,17 @@
+const { FEATURES } = require('../../utils/features')
 const storage = require('../../utils/storage')
 const { getCycleInfo } = require('../../utils/cycle')
 const { formatDate, parseDate, diffDays } = require('../../utils/date')
 
 Page({
+  onLoad() {
+    // 备孕入口暂不开放：即使通过历史记录/直接路径进入也引导回工具页
+    if (!FEATURES.preconception) {
+      wx.showToast({ title: '备孕功能暂未开放', icon: 'none' })
+      setTimeout(() => wx.switchTab({ url: '/pages/tools/tools' }), 600)
+    }
+  },
+
   data: {
     today: '',
     recordDate: '',
@@ -68,7 +77,7 @@ Page({
     wx.showModal({
       title: '删除记录',
       content: `确定删除 ${date} 的记录吗？`,
-      confirmColor: '#EF5350',
+      confirmColor: '#C45B53',
       success: (res) => {
         if (!res.confirm) return
         storage.deleteIntercourse(id)

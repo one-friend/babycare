@@ -1,4 +1,6 @@
 const sync = require('./sync')
+const vaccineUtil = require('./vaccine')
+const family = require('./family')
 
 const KEYS = {
   PROFILE: 'bc_profile',
@@ -21,7 +23,10 @@ const KEYS = {
   SLEEPS: 'bc_sleeps',
   GROWTH: 'bc_growth',
   VACCINES: 'bc_vaccines',
-  MILESTONES: 'bc_milestones'
+  MILESTONES: 'bc_milestones',
+  // 共享域单例：本地仍用独立 key，读取时合并进 getProfile / getSettings，页面零改动
+  FAMILY_BABY: 'bc_family_baby',
+  FAMILY_SETTINGS: 'bc_family_settings'
 }
 
 const MAX_RECORDS = 200
@@ -45,14 +50,28 @@ function set(key, value) {
   }
 }
 
-function trimList(list, max) {
-  return list.length > max ? list.slice(0, max) : list
+// 传入 key 时，被本地上限裁掉的旧记录会同步从云端删除，
+// 否则它们会在下次全量回流时「复活」。合并场景不传 key（由云端自行收敛）。
+function trimList(list, max, key) {
+  if (list.length <= max) return list
+  const meta = key && sync.KEY_META[key]
+  if (meta && !meta.type) {
+    list.slice(max).forEach((record) => {
+      const value = record[meta.unique]
+      if (value !== undefined && value !== null && value !== '') {
+        sync.enqueueRemove(key, value)
+      }
+    })
+  }
+  return list.slice(0, max)
 }
 
 function generateId() {
   return `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
 }
 
+// 共享空间里 baby 字段来自共享域，预产期 / 阶段 / 省份仍属私有。
+// 合并成完整档案返回，所有页面继续用 getProfile()，无需感知双域。
 function getProfile() {
   const profile = get(KEYS.PROFILE, null)
   // 旧版本档案没有 stage 字段，读取时自动迁移：有预产期视为孕期，否则视为备孕
@@ -60,12 +79,44 @@ function getProfile() {
     profile.stage = profile.dueDate ? 'pregnant' : 'preconception'
     set(KEYS.PROFILE, profile)
   }
+  if (!profile) return profile
+  const sharedBaby = get(KEYS.FAMILY_BABY, null)
+  if (sharedBaby && Object.keys(sharedBaby).length) {
+    profile.baby = Object.assign({}, profile.baby || {}, sharedBaby)
+  }
   return profile
 }
 
 function saveProfile(profile) {
-  set(KEYS.PROFILE, profile)
-  sync.enqueueUpsert(KEYS.PROFILE, profile)
+  const next = Object.assign({}, profile)
+  if (family.isActive()) {
+    const baby = next.baby || {}
+    delete next.baby
+    // 只有 owner 能改宝宝档案（改出生日期会重算整份疫苗针次）
+    if (family.isOwner()) {
+      set(KEYS.FAMILY_BABY, baby)
+      sync.enqueueUpsert(KEYS.FAMILY_BABY, baby)
+    } else {
+      console.warn('[storage] 非创建者不修改共享宝宝档案')
+    }
+  }
+  set(KEYS.PROFILE, next)
+  sync.enqueueUpsert(KEYS.PROFILE, next)
+}
+
+// 共享记录落本地时先补作者，回流前也能在最近记录里显示「谁记的」
+function stampAuthor(record) {
+  if (!family.isActive() || (record && record.authorOpenid)) return record
+  return Object.assign({}, record, {
+    authorOpenid: family.getMyOpenid(),
+    authorName: family.getMyName()
+  })
+}
+
+function authorLabel(record) {
+  if (!record || !record.authorOpenid) return ''
+  if (family.isActive() && record.authorOpenid === family.getMyOpenid()) return '我'
+  return record.authorName || '家人'
 }
 
 function getList(key) {
@@ -80,7 +131,7 @@ function getKicks() {
 function saveKick(record) {
   const list = getKicks()
   list.unshift(record)
-  set(KEYS.KICKS, trimList(list, MAX_RECORDS))
+  set(KEYS.KICKS, trimList(list, MAX_RECORDS, KEYS.KICKS))
   sync.enqueueUpsert(KEYS.KICKS, record)
   return record
 }
@@ -92,7 +143,7 @@ function getContractions() {
 function saveContractionSession(session) {
   const list = getContractions()
   list.unshift(session)
-  set(KEYS.CONTRACTIONS, trimList(list, MAX_RECORDS))
+  set(KEYS.CONTRACTIONS, trimList(list, MAX_RECORDS, KEYS.CONTRACTIONS))
   sync.enqueueUpsert(KEYS.CONTRACTIONS, session)
   return session
 }
@@ -110,7 +161,7 @@ function saveMaternalWeight(record) {
     list.unshift(record)
   }
   list.sort((a, b) => (a.date < b.date ? 1 : -1))
-  set(KEYS.MATERNAL_WEIGHTS, trimList(list, MAX_RECORDS))
+  set(KEYS.MATERNAL_WEIGHTS, trimList(list, MAX_RECORDS, KEYS.MATERNAL_WEIGHTS))
   sync.enqueueUpsert(KEYS.MATERNAL_WEIGHTS, record)
   return record
 }
@@ -130,7 +181,7 @@ function getFetalWeights() {
 function saveFetalWeight(record) {
   const list = getFetalWeights()
   list.unshift(record)
-  set(KEYS.FETAL_WEIGHTS, trimList(list, MAX_RECORDS))
+  set(KEYS.FETAL_WEIGHTS, trimList(list, MAX_RECORDS, KEYS.FETAL_WEIGHTS))
   sync.enqueueUpsert(KEYS.FETAL_WEIGHTS, record)
   return record
 }
@@ -144,17 +195,31 @@ function saveHospitalBag(data) {
   sync.enqueueUpsert(KEYS.HOSPITAL_BAG, data)
 }
 
+// 喂奶间隔是家庭级口径（首页「该喂奶了」全家要一致）；
+// lastUsed（一键奶量模板）与提醒开关仍是个人偏好，绝不共享。
 function getSettings() {
-  return get(KEYS.SETTINGS, {
+  const base = get(KEYS.SETTINGS, {
     kickReminderTime: '09:00',
     kickReminderEnabled: false,
     feedingIntervalHours: 3
   })
+  const shared = family.isActive() ? get(KEYS.FAMILY_SETTINGS, null) : null
+  if (shared && shared.feedingIntervalHours) {
+    return Object.assign({}, base, { feedingIntervalHours: shared.feedingIntervalHours })
+  }
+  return base
 }
 
 function saveSettings(settings) {
-  set(KEYS.SETTINGS, settings)
-  sync.enqueueUpsert(KEYS.SETTINGS, settings)
+  const next = Object.assign({}, settings)
+  if (family.isActive()) {
+    const shared = { feedingIntervalHours: Number(next.feedingIntervalHours) || 3 }
+    set(KEYS.FAMILY_SETTINGS, shared)
+    sync.enqueueUpsert(KEYS.FAMILY_SETTINGS, shared)
+    delete next.feedingIntervalHours
+  }
+  set(KEYS.SETTINGS, next)
+  sync.enqueueUpsert(KEYS.SETTINGS, next)
 }
 
 function getMaternityLeaveConfig() {
@@ -181,7 +246,7 @@ function saveCycle(record) {
     list.unshift(record)
   }
   list.sort((a, b) => (a.startDate < b.startDate ? 1 : -1))
-  set(KEYS.CYCLES, trimList(list, MAX_RECORDS))
+  set(KEYS.CYCLES, trimList(list, MAX_RECORDS, KEYS.CYCLES))
   sync.enqueueUpsert(KEYS.CYCLES, record)
   return record
 }
@@ -208,7 +273,7 @@ function saveBbt(record) {
     list.unshift(record)
   }
   list.sort((a, b) => (a.date < b.date ? 1 : -1))
-  set(KEYS.BBT, trimList(list, MAX_RECORDS))
+  set(KEYS.BBT, trimList(list, MAX_RECORDS, KEYS.BBT))
   sync.enqueueUpsert(KEYS.BBT, record)
   return record
 }
@@ -230,7 +295,7 @@ function saveOvulationTest(record) {
   const list = getOvulationTests()
   list.unshift(record)
   list.sort((a, b) => (`${a.date} ${a.time}` < `${b.date} ${b.time}` ? 1 : -1))
-  set(KEYS.OVULATION_TESTS, trimList(list, MAX_RECORDS))
+  set(KEYS.OVULATION_TESTS, trimList(list, MAX_RECORDS, KEYS.OVULATION_TESTS))
   sync.enqueueUpsert(KEYS.OVULATION_TESTS, record)
   return record
 }
@@ -257,7 +322,7 @@ function saveIntercourse(record) {
     list.unshift(record)
   }
   list.sort((a, b) => (a.date < b.date ? 1 : -1))
-  set(KEYS.INTERCOURSE, trimList(list, MAX_RECORDS))
+  set(KEYS.INTERCOURSE, trimList(list, MAX_RECORDS, KEYS.INTERCOURSE))
   sync.enqueueUpsert(KEYS.INTERCOURSE, record)
   return record
 }
@@ -282,11 +347,16 @@ function savePreconception(data) {
 
 // ---------- 喂养模块 ----------
 
-// 记录按 日期+时间 倒序
+// 记录按 日期+时间 倒序。
+// 母乳 / 睡眠用 startTime，瓶喂 / 尿布用 time；两个都没有时按 00:00 处理。
+// 排序键相等必须返回 0（旧实现返回 -1 会反转整个列表，导致满 200 条时
+// 刚写入的新记录被裁掉，本地与云端出现不一致）。
 function sortByDateTimeDesc(list, timeField) {
+  const keyOf = (item) => `${item.date} ${item[timeField] || item.time || item.startTime || '00:00'}`
   return list.sort((a, b) => {
-    const ka = `${a.date} ${a[timeField] || '00:00'}`
-    const kb = `${b.date} ${b[timeField] || '00:00'}`
+    const ka = keyOf(a)
+    const kb = keyOf(b)
+    if (ka === kb) return 0
     return ka < kb ? 1 : -1
   })
 }
@@ -296,16 +366,17 @@ function getFeedings() {
 }
 
 function saveFeeding(record) {
+  const stamped = stampAuthor(record)
   const list = getFeedings()
-  const idx = list.findIndex((item) => item.id === record.id)
+  const idx = list.findIndex((item) => item.id === stamped.id)
   if (idx >= 0) {
-    list[idx] = record
+    list[idx] = stamped
   } else {
-    list.unshift(record)
+    list.unshift(stamped)
   }
-  set(KEYS.FEEDINGS, trimList(sortByDateTimeDesc(list, 'startTime'), MAX_RECORDS))
-  sync.enqueueUpsert(KEYS.FEEDINGS, record)
-  return record
+  set(KEYS.FEEDINGS, trimList(sortByDateTimeDesc(list, 'startTime'), MAX_RECORDS, KEYS.FEEDINGS))
+  sync.enqueueUpsert(KEYS.FEEDINGS, stamped)
+  return stamped
 }
 
 function deleteFeeding(id) {
@@ -318,16 +389,17 @@ function getDiapers() {
 }
 
 function saveDiaper(record) {
+  const stamped = stampAuthor(record)
   const list = getDiapers()
-  const idx = list.findIndex((item) => item.id === record.id)
+  const idx = list.findIndex((item) => item.id === stamped.id)
   if (idx >= 0) {
-    list[idx] = record
+    list[idx] = stamped
   } else {
-    list.unshift(record)
+    list.unshift(stamped)
   }
-  set(KEYS.DIAPERS, trimList(sortByDateTimeDesc(list, 'time'), MAX_RECORDS))
-  sync.enqueueUpsert(KEYS.DIAPERS, record)
-  return record
+  set(KEYS.DIAPERS, trimList(sortByDateTimeDesc(list, 'time'), MAX_RECORDS, KEYS.DIAPERS))
+  sync.enqueueUpsert(KEYS.DIAPERS, stamped)
+  return stamped
 }
 
 function deleteDiaper(id) {
@@ -336,20 +408,38 @@ function deleteDiaper(id) {
 }
 
 function getSleeps() {
-  return getList(KEYS.SLEEPS)
+  const list = getList(KEYS.SLEEPS)
+  // 共享空间里「进行中」最多一条：两人同时点「睡着了」时以最新一条为准
+  const ongoing = list.filter((item) => !item.endTime)
+  if (ongoing.length <= 1) return list
+  const keepId = ongoing[0].id
+  return list.filter((item) => item.endTime || item.id === keepId)
 }
 
 function saveSleep(record) {
+  const stamped = stampAuthor(record)
   const list = getSleeps()
-  const idx = list.findIndex((item) => item.id === record.id)
-  if (idx >= 0) {
-    list[idx] = record
-  } else {
-    list.unshift(record)
+  let target = stamped
+  if (!stamped.endTime) {
+    // 已有未结束的睡眠：复用它的 id，不新建第二条（云函数还有并发兜底）
+    const ongoing = list.find((item) => !item.endTime && item.id !== stamped.id)
+    if (ongoing) {
+      target = Object.assign({}, stamped, {
+        id: ongoing.id,
+        authorOpenid: ongoing.authorOpenid,
+        authorName: ongoing.authorName
+      })
+    }
   }
-  set(KEYS.SLEEPS, trimList(sortByDateTimeDesc(list, 'startTime'), MAX_RECORDS))
-  sync.enqueueUpsert(KEYS.SLEEPS, record)
-  return record
+  const idx = list.findIndex((item) => item.id === target.id)
+  if (idx >= 0) {
+    list[idx] = target
+  } else {
+    list.unshift(target)
+  }
+  set(KEYS.SLEEPS, trimList(sortByDateTimeDesc(list, 'startTime'), MAX_RECORDS, KEYS.SLEEPS))
+  sync.enqueueUpsert(KEYS.SLEEPS, target)
+  return target
 }
 
 function deleteSleep(id) {
@@ -363,19 +453,21 @@ function getGrowth() {
   return getList(KEYS.GROWTH)
 }
 
-// 同一天一条，按日期 upsert 并倒序
+// 私有域同一天一条；共享域按 id（两人同日各量一次都必须保留）
 function saveGrowth(record) {
+  const stamped = stampAuthor(record)
+  const matchField = family.isActive() ? 'id' : 'date'
   const list = getGrowth()
-  const idx = list.findIndex((item) => item.date === record.date)
+  const idx = list.findIndex((item) => item[matchField] === stamped[matchField])
   if (idx >= 0) {
-    list[idx] = record
+    list[idx] = stamped
   } else {
-    list.unshift(record)
+    list.unshift(stamped)
   }
-  list.sort((a, b) => (a.date < b.date ? 1 : -1))
-  set(KEYS.GROWTH, trimList(list, MAX_RECORDS))
-  sync.enqueueUpsert(KEYS.GROWTH, record)
-  return record
+  list.sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1))
+  set(KEYS.GROWTH, trimList(list, MAX_RECORDS, KEYS.GROWTH))
+  sync.enqueueUpsert(KEYS.GROWTH, stamped)
+  return stamped
 }
 
 function deleteGrowth(id) {
@@ -385,10 +477,22 @@ function deleteGrowth(id) {
   if (target) sync.enqueueRemove(KEYS.GROWTH, target.date)
 }
 
-// ---------- 疫苗接种打卡（{ records: { scheduleId: 'YYYY-MM-DD' } }） ----------
+// ---------- 疫苗计划（v2：方案实例清单；读取时惰性迁移旧打卡结构） ----------
+// 旧结构 { records: { scheduleId: 'YYYY-MM-DD' } } 会按 id 迁移成「免费一类」方案的 doneDate，
+// 不新增 storage key / 云集合；迁移结果只回写一次，避免每次读取都触发同步。
 
 function getVaccines() {
-  return get(KEYS.VACCINES, { records: {} })
+  const raw = get(KEYS.VACCINES, {})
+  const profile = getProfile() || {}
+  const birthDate = (profile.baby || {}).birthDate || ''
+  const data = vaccineUtil.normalize(raw, birthDate)
+  if (!raw || raw.version !== vaccineUtil.VAX_VERSION || JSON.stringify(raw) !== JSON.stringify(data)) {
+    set(KEYS.VACCINES, data)
+    // 云端首次回流完成前只写本地：空设备惰性生成的「免费一类未初始化」清单
+    // 不能抢在回流之前推上云，否则会覆盖别的设备已选好的五联方案
+    if (sync.isPullSettled()) sync.enqueueUpsert(KEYS.VACCINES, data)
+  }
+  return data
 }
 
 function saveVaccines(data) {
@@ -409,20 +513,37 @@ function saveMilestones(data) {
 
 function clearAllData() {
   Object.values(KEYS).forEach((key) => wx.removeStorageSync(key))
-  sync.clearAll()
+  if (family.isActive()) {
+    // 共享空间里「一键清除所有数据」只清本机：一人清缓存不能删掉全家人的记录
+    sync.clearLocalOnly()
+    family.forgetSpace()
+  } else {
+    sync.clearAll()
+  }
+}
+
+// 退出 / 解散空间后清掉本机的共同记录，私有域数据一个都不动
+function clearSharedLocal() {
+  family.clearLocalShared([
+    KEYS.FEEDINGS, KEYS.DIAPERS, KEYS.SLEEPS, KEYS.GROWTH,
+    KEYS.VACCINES, KEYS.MILESTONES, KEYS.FAMILY_BABY, KEYS.FAMILY_SETTINGS
+  ])
+  sync.discardFamilyOps()
 }
 
 // ---------- 云端数据合并(换设备/重装后恢复) ----------
 // 合并原则:本地有待同步修改的记录以本地为准,其余取并集
 
 function dateDesc(a, b) {
+  if (a.date === b.date) return 0
   return a.date < b.date ? 1 : -1
 }
 
 function dateTimeDesc(timeField) {
   return (a, b) => {
-    const ka = `${a.date} ${a[timeField] || '00:00'}`
-    const kb = `${b.date} ${b[timeField] || '00:00'}`
+    const ka = `${a.date} ${a[timeField] || a.time || a.startTime || '00:00'}`
+    const kb = `${b.date} ${b[timeField] || b.time || b.startTime || '00:00'}`
+    if (ka === kb) return 0
     return ka < kb ? 1 : -1
   }
 }
@@ -432,7 +553,7 @@ const LIST_MERGE_META = {
   [KEYS.CONTRACTIONS]: { unique: 'id', sorter: dateDesc },
   [KEYS.MATERNAL_WEIGHTS]: { unique: 'date', sorter: dateDesc },
   [KEYS.FETAL_WEIGHTS]: { unique: 'id', sorter: dateDesc },
-  [KEYS.CYCLES]: { unique: 'id', sorter: (a, b) => (a.startDate < b.startDate ? 1 : -1) },
+  [KEYS.CYCLES]: { unique: 'id', sorter: (a, b) => (a.startDate === b.startDate ? 0 : a.startDate < b.startDate ? 1 : -1) },
   [KEYS.BBT]: { unique: 'date', sorter: dateDesc },
   [KEYS.OVULATION_TESTS]: { unique: 'id', sorter: dateTimeDesc('time') },
   [KEYS.INTERCOURSE]: { unique: 'date', sorter: dateDesc },
@@ -458,12 +579,18 @@ function mergeList(key, unique, sorter, cloudList) {
   set(key, trimList(merged, MAX_RECORDS))
 }
 
-function mergeSingleton(key, cloudData) {
+function mergeSingleton(key, cloudData, cloudUpdatedAt) {
   // 本地有待同步修改时以本地为准
   if (sync.getPendingValues(key).size) return
+  if (cloudData === undefined || cloudData === null) return
   const local = get(key, null)
-  if (local === null && cloudData !== undefined && cloudData !== null) {
+  const meta = sync.KEY_META[key]
+  // 整对象单例按时间戳比较：云端比本地新才覆盖，避免旧快照把新方案合回来
+  const cloudStamp = cloudUpdatedAt || 0
+  const localStamp = meta ? sync.getSingletonUpdatedAt(meta.type) : 0
+  if (local === null || cloudStamp > localStamp) {
     set(key, cloudData)
+    if (meta) sync.setSingletonUpdatedAt(meta.type, cloudStamp)
   }
 }
 
@@ -471,29 +598,70 @@ function mergeAll(cloud) {
   Object.keys(LIST_MERGE_META).forEach((key) => {
     const cloudList = cloud.lists[key]
     if (Array.isArray(cloudList) && cloudList.length) {
-      const { unique, sorter } = LIST_MERGE_META[key]
+      const { sorter } = LIST_MERGE_META[key]
+      // 共享域 growth 按 id 合并，私有域仍按 date
+      const unique = key === KEYS.GROWTH && family.isActive()
+        ? 'id'
+        : LIST_MERGE_META[key].unique
       mergeList(key, unique, sorter, cloudList)
     }
   })
+  const stamps = cloud.singlesUpdatedAt || {}
   sync.SINGLETON_TYPES.forEach(({ key, type }) => {
-    mergeSingleton(key, cloud.singles[type])
+    mergeSingleton(key, cloud.singles[type], stamps[type])
   })
 }
 
-// 先把本地待同步的修改推送到云端,再拉取云端全量数据合并到本地
-// 返回 Promise<boolean>:是否成功完成一次云端往返
+// 云端往返顺序：拉取快照 -> 首次启用时显式全量首传 -> 补推队列 -> 合并回流。
+// 无论成功失败都会解除「回流闸门」，否则单例惰性写入会被永久抑制。
+// 返回 Promise<boolean>：是否成功完成一次云端往返。
 function syncFromCloud() {
-  if (!sync.isAvailable()) return Promise.resolve(false)
-  return sync
-    .flush()
+  if (!sync.isAvailable()) {
+    sync.markPullSettled()
+    return Promise.resolve(false)
+  }
+  let snapshot = null
+  // 先恢复空间归属：换设备 / 重装后本地 familyId 会丢，必须在拉快照前
+  // 确定哪些 key 走共享域，否则旧设备会把家庭记录当成私有数据推上去
+  return family.restore()
     .then(() => sync.fetchAll())
     .then((cloud) => {
-      if (!cloud) return false
-      mergeAll(cloud)
-      return true
+      if (!cloud) return null
+      snapshot = cloud
+      return family.fetchShared().catch((e) => {
+        // 云函数未部署 / 网络失败不阻塞私有域同步
+        console.warn('[storage] 共享域快照拉取失败，先按私有域同步', e && e.message)
+        return null
+      })
+    })
+    .then((shared) => {
+      if (!snapshot) {
+        sync.markPullSettled()
+        return false
+      }
+      // 共享域快照覆盖同名 key：私有集合里可能还留着迁移前的空壳
+      if (shared) {
+        Object.keys(shared.lists || {}).forEach((key) => {
+          snapshot.lists[key] = shared.lists[key]
+        })
+        Object.keys(shared.singles || {}).forEach((type) => {
+          snapshot.singles[type] = shared.singles[type]
+          snapshot.singlesUpdatedAt[type] = (shared.singlesUpdatedAt || {})[type] || 0
+        })
+      }
+      return sync.initialUploadIfNeeded(snapshot)
+        .then(() => sync.flush(true))
+        .then(() => {
+          mergeAll(snapshot)
+          sync.markPullSettled()
+          sync.touchSync()
+          return true
+        })
     })
     .catch((e) => {
-      console.error('云端同步失败', e)
+      sync.setLastError(e)
+      sync.markPullSettled()
+      console.error('[storage] 云端同步失败', e)
       return false
     })
 }
@@ -549,5 +717,7 @@ module.exports = {
   getMilestones,
   saveMilestones,
   clearAllData,
+  clearSharedLocal,
+  authorLabel,
   syncFromCloud
 }

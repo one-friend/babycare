@@ -1,5 +1,6 @@
 {
-  "navigationBarTitleText": "母婴助手",
+  "navigationBarTitleText": "慢慢记",
+  "navigationStyle": "custom",
   "usingComponents": {
     "progress-ring": "/components/progress-ring/progress-ring",
     "mini-chart": "/components/mini-chart/mini-chart"

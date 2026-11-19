@@ -2,13 +2,12 @@
   <view class="card" wx:if="{{!hasBaby}}">
     <view class="empty-wrap">
       <view class="empty-icon">👶</view>
-      <view class="empty-text">先在档案中填写宝宝出生日期，自动生成接种计划</view>
-      <button class="btn-primary" bindtap="goProfile">去填写</button>
+      <view class="empty-text">先在档案中填写宝宝出生日期，再生成可调整的接种计划</view>
+      <button class="btn-primary" bindtap="goProfile" hover-class="button-hover">去填写</button>
     </view>
   </view>
 
   <block wx:if="{{hasBaby}}">
-    <!-- 进度 -->
     <view class="card progress-card">
       <view class="progress-info">
         <text class="card-title">接种进度</text>
@@ -20,30 +19,179 @@
       <view class="next-text">{{nextText}}</view>
     </view>
 
-    <!-- 计划列表 -->
-    <view class="card">
-      <view class="card-title">免疫规划时间表</view>
-      <view
-        wx:for="{{items}}"
-        wx:key="id"
-        class="vac-item {{item.status}}"
-        data-id="{{item.id}}"
-        data-status="{{item.status}}"
-        data-name="{{item.name}}"
-        data-dose="{{item.dose}}"
-        bindtap="toggleItem"
-      >
-        <view class="vac-check">{{item.status === 'done' ? '✓' : ''}}</view>
-        <view class="vac-main">
-          <view class="vac-name">{{item.name}}<text class="vac-dose">{{item.dose}}</text></view>
-          <view class="vac-date text-muted">
-            {{item.status === 'done' ? '接种于 ' + item.doneDate : '应种 ' + item.dueDate + '（' + item.ageMonths + ' 月龄）'}}
-          </view>
+    <view class="plan-bar">
+      <scroll-view class="plan-scroll" scroll-x>
+        <view class="plan-chips">
+          <view
+            wx:for="{{planOptions}}"
+            wx:key="id"
+            class="chip {{item.active ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSwitchPlan"
+          >{{item.name}} · {{item.count}} 针</view>
         </view>
-        <view class="vac-status status-{{item.status}}">{{item.statusLabel}}</view>
+      </scroll-view>
+      <view class="plan-manage" bindtap="onOpenManage">管理</view>
+    </view>
+
+    <view class="card" wx:if="{{groups.length}}">
+      <view class="card-head">
+        <text class="card-title">{{activePlanName}} · 接种清单</text>
+        <text class="card-subtitle">点针次可改日期</text>
       </view>
+      <view wx:for="{{groups}}" wx:for-item="group" wx:key="key" class="vac-group">
+        <view class="group-title">{{group.label}}</view>
+        <view
+          wx:for="{{group.items}}"
+          wx:for-item="item"
+          wx:key="id"
+          class="vac-item {{item.status}}"
+        >
+          <view
+            class="vac-check"
+            data-id="{{item.id}}"
+            data-done="{{item.doneDate}}"
+            data-name="{{item.name}}"
+            data-dose="{{item.dose}}"
+            catchtap="onToggleCheck"
+          >{{item.doneDate ? '✓' : ''}}</view>
+          <view class="vac-main" data-id="{{item.id}}" bindtap="onEditItem">
+            <view class="vac-name">{{item.name}}<text class="vac-dose">{{item.dose}}</text></view>
+            <view class="vac-date text-muted">{{item.doneDate ? '接种于 ' + item.doneDate : '应种 ' + item.dueText}}<text wx:if="{{item.ageText}}"> · {{item.ageText}}</text></view>
+            <view class="vac-note" wx:if="{{item.note}}">{{item.note}}</view>
+          </view>
+          <view class="vac-status status-{{item.status}}">{{item.statusLabel}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{!groups.length}}">
+      <view class="empty-wrap">
+        <view class="empty-icon">💉</view>
+        <view class="empty-text">这套方案还没有针次，可以按接种本自己加</view>
+        <button class="btn-primary" bindtap="onAddItem">＋ 添加一针</button>
+      </view>
+    </view>
+
+    <view class="action-row" wx:if="{{groups.length}}">
+      <button class="btn-secondary btn-block" bindtap="onAddItem">＋ 添加一针</button>
     </view>
   </block>
 
-  <view class="disclaimer">本表为国家免疫规划一类疫苗通用程序，各地执行细节可能略有差异，请以社区接种门诊安排为准。</view>
+  <view class="disclaimer">内置方案仅为常见排期参考，自费苗供应、各地门诊程序与联合疫苗替代规则可能不同，请以接种门诊预约单为准；本表不构成医疗建议。</view>
+
+  <view class="sheet-mask" wx:if="{{chooseVisible}}">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">选择接种方案</view>
+      <view class="sheet-sub">先选一串默认针次，之后每一针都能改名称、改日期、停用或删除</view>
+      <view
+        wx:for="{{templateOptions}}"
+        wx:key="id"
+        class="tpl-card {{chosenTemplate === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onChooseTemplate"
+      >
+        <view class="tpl-head">
+          <text class="tpl-name">{{item.name}}</text>
+          <text class="tpl-tag">{{item.tag}}</text>
+          <text class="tpl-rec" wx:if="{{item.recommended}}">推荐</text>
+        </view>
+        <view class="tpl-desc">{{item.desc}}</view>
+      </view>
+      <button class="btn-primary btn-block sheet-cta" bindtap="confirmChoose">用这套生成清单</button>
+      <view class="sheet-hint">内置程序为通用参考，最终以接种门诊的安排为准</view>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{checkVisible}}" bindtap="closeSheets">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">确认接种</view>
+      <view class="sheet-sub">{{checkItem.name}} {{checkItem.dose}}</view>
+      <picker mode="date" value="{{checkDate}}" start="{{dateStart}}" end="{{dateEnd}}" bindchange="onCheckDateChange">
+        <view class="form-picker picker-row">
+          <text>实际接种日期</text>
+          <text class="picker-value">{{checkDate}}</text>
+        </view>
+      </picker>
+      <view class="form-hint">默认今天，可改成补录的实际日期</view>
+      <view class="sheet-actions">
+        <button class="btn-secondary" bindtap="closeSheets">取消</button>
+        <button class="btn-primary" bindtap="confirmCheck">确认打卡</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{editVisible}}" bindtap="closeSheets">
+    <scroll-view class="sheet sheet-tall" scroll-y catchtap="noop">
+      <view class="sheet-title">{{editMode === 'add' ? '添加一针' : '编辑这一针'}}</view>
+      <view class="form-item">
+        <view class="form-label">疫苗名称</view>
+        <input class="form-input" value="{{editName}}" data-field="editName" bindinput="onEditInput" placeholder="如 13 价肺炎疫苗" placeholder-class="form-placeholder" />
+      </view>
+      <view class="form-item">
+        <view class="form-label">剂次</view>
+        <input class="form-input" value="{{editDose}}" data-field="editDose" bindinput="onEditInput" placeholder="如 第 1 针" placeholder-class="form-placeholder" />
+      </view>
+      <view class="form-item">
+        <view class="form-label">应种 / 预约日期</view>
+        <picker mode="date" value="{{editDueDate}}" start="{{dateStart}}" end="{{dateEnd}}" data-field="editDueDate" bindchange="onEditDateChange">
+          <view class="form-picker picker-row"><text class="picker-value">{{editDueDate || '选择日期'}}</text></view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <view class="form-label">实际接种日期</view>
+        <picker mode="date" value="{{editDoneDate || editDueDate}}" start="{{dateStart}}" end="{{dateEnd}}" data-field="editDoneDate" bindchange="onEditDateChange">
+          <view class="form-picker picker-row"><text class="picker-value">{{editDoneDate || '未接种'}}</text></view>
+        </picker>
+        <view class="clear-link" wx:if="{{editDoneDate}}" bindtap="onClearDoneDate">清除接种记录</view>
+      </view>
+      <view class="form-item">
+        <view class="form-label">备注</view>
+        <input class="form-input" value="{{editNote}}" data-field="editNote" bindinput="onEditInput" placeholder="门诊、批号、注意事项" placeholder-class="form-placeholder" />
+      </view>
+      <view class="switch-row" wx:if="{{editMode === 'edit'}}" bindtap="onToggleShift">
+        <view class="switch-text">顺延后续未接种针次<text class="form-hint">按这次的日期变化整体平移后面未锁定的针</text></view>
+        <view class="toggle {{editShift ? 'on' : ''}}"><view class="toggle-dot"></view></view>
+      </view>
+      <view class="sheet-actions">
+        <button class="btn-secondary" bindtap="closeSheets">取消</button>
+        <button class="btn-primary" bindtap="saveEdit">保存</button>
+      </view>
+      <view class="sheet-danger" wx:if="{{editMode === 'edit'}}">
+        <text bindtap="onToggleEnabled">{{editEnabled ? '停用这一针' : '重新启用'}}</text>
+        <text class="danger-text" bindtap="onDeleteItem">删除这一针</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{manageVisible}}" bindtap="closeSheets">
+    <scroll-view class="sheet sheet-tall" scroll-y catchtap="noop">
+      <view class="sheet-title">管理方案</view>
+      <view class="sheet-sub">当前：{{activePlanName}} · {{totalCount}} 针</view>
+      <view class="manage-actions">
+        <button class="btn-secondary btn-block" bindtap="onDuplicatePlan">复制为自定义方案</button>
+        <button class="btn-secondary btn-block" bindtap="onResetPlan">恢复本方案默认（保留打卡）</button>
+      </view>
+      <view class="divider"></view>
+      <view class="sheet-title small">添加 / 切换内置方案</view>
+      <view
+        wx:for="{{templateOptions}}"
+        wx:key="id"
+        class="tpl-card compact"
+        data-id="{{item.id}}"
+        bindtap="onAddPlan"
+      >
+        <view class="tpl-head">
+          <text class="tpl-name">{{item.name}}</text>
+          <text class="tpl-tag">{{item.exists ? '已添加 · 点击切换' : item.desc}}</text>
+        </view>
+      </view>
+      <view class="sheet-danger" wx:if="{{planOptions.length > 1}}">
+        <text class="danger-text" bindtap="onDeletePlan">删除当前方案</text>
+      </view>
+      <view class="sheet-actions">
+        <button class="btn-primary btn-block" bindtap="closeSheets">完成</button>
+      </view>
+    </scroll-view>
+  </view>
 </view>

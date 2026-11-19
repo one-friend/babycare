@@ -25,7 +25,7 @@
         <view class="result-desc">{{item.desc}}</view>
       </view>
     </view>
-    <button class="btn-primary btn-block" bindtap="save">保存记录</button>
+    <button class="btn-primary btn-block" bindtap="save" hover-class="button-hover">保存记录</button>
     <view class="text-muted test-tip">建议每天固定时间检测（10:00~20:00 最佳），测前 2 小时少喝水</view>
   </view>
 

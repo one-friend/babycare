@@ -42,7 +42,7 @@ Page({
       wx.showModal({
         title: '取消打卡',
         content: `确定取消「${name}」的里程碑记录吗？`,
-        confirmColor: '#EF5350',
+        confirmColor: '#C45B53',
         success: (res) => {
           if (!res.confirm) return
           delete data.records[id]
@@ -57,7 +57,7 @@ Page({
       title: `🎉 ${name}`,
       content: '宝宝达成这个里程碑了吗？将记录为今天。',
       confirmText: '达成了',
-      confirmColor: '#FFA726',
+      confirmColor: '#D3905E',
       success: (res) => {
         if (!res.confirm) return
         data.records[id] = formatDate(new Date())

@@ -1,9 +1,34 @@
 const storage = require('../../utils/storage')
+const prefs = require('../../utils/prefs')
 const { getGestationalInfo, getBabySize } = require('../../utils/pregnancy')
-const { getCycleInfo } = require('../../utils/cycle')
-const { getBabyAge, getTodaySummary, formatMinutes } = require('../../utils/baby')
-const { parseDate, getWeekDates, formatDate } = require('../../utils/date')
+const { getBabyAge, getTodaySummary, getRecentRecords, getSleepKind, formatMinutes } = require('../../utils/baby')
+const { parseDate, parseDateTime, getWeekDates, formatDate, formatTime, formatDateTime } = require('../../utils/date')
+const { ENABLED_STAGES } = require('../../utils/features')
 const { TOOL_LIST } = require('../../utils/constants')
+const { NAME: BRAND_NAME, SLOGAN: BRAND_SLOGAN } = require('../../utils/brand')
+const family = require('../../utils/family')
+
+const DUPLICATE_WINDOW_MIN = 5
+// parseDateTime 会宽松地忽略尾部非法字符并回退到 00:00，睡眠时长必须先校验时间格式
+const VALID_TIME = /^\d{1,2}:\d{2}$/
+
+// 共享空间里最近记录带作者，撤销只对自己记的那一笔开放
+function decorateRecent(list) {
+  return (list || []).map((item) => {
+    const mine = !family.isActive() || !item.authorOpenid ||
+      item.authorOpenid === family.getMyOpenid()
+    return Object.assign({}, item, {
+      canUndo: mine,
+      authorLabel: family.isActive() && item.authorOpenid ? storage.authorLabel(item) : ''
+    })
+  })
+}
+
+function duplicateWho(record) {
+  if (!family.isActive() || !record || !record.authorOpenid) return ''
+  const label = storage.authorLabel(record)
+  return label ? label + ' ' : ''
+}
 
 const ONBOARDING_STEPS = [
   { step: 1, title: '设置档案', desc: '填写预产期、身高、体重', icon: '📋', done: false },
@@ -19,21 +44,29 @@ const FEATURE_PREVIEWS = [
 
 Page({
   data: {
+    brandName: BRAND_NAME,
+    brandSlogan: BRAND_SLOGAN,
     hasProfile: false,
     stage: '',
+    heroIdentity: '',
+    heroHighlight: {},
+    heroStatus: '',
+    heroMetrics: [],
+    quickBar: [],
+    justDoneId: '',
+    quickToast: { visible: false, text: '', time: '', kind: '', id: '', error: false },
+    recentRecords: [],
+    stageNotice: '',
+    statusBarHeight: 20,
+    navTop: 64,
+    capsuleRight: 100,
     gestational: {},
     babySize: {},
-    cycleInfo: {},
     babyAge: {},
-    baby: {},
-    summary: {},
     feedHint: '',
-    feedOverdue: false,
-    folateHint: false,
     onboardingSteps: ONBOARDING_STEPS,
     featurePreviews: FEATURE_PREVIEWS,
     popularTools: TOOL_LIST.slice(0, 4),
-    toolCount: TOOL_LIST.length,
     quickActions: [],
     weekSummary: {
       kickDays: 0,
@@ -44,14 +77,49 @@ Page({
     }
   },
 
+  onLoad() {
+    this.initNavLayout()
+  },
+
+  // 自定义导航：按状态栏高度与系统胶囊实测位置算出头图顶部安全区
+  initNavLayout() {
+    let statusBarHeight = 20
+    let navTop = 64
+    let capsuleRight = 100
+    try {
+      const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+      statusBarHeight = win.statusBarHeight || 20
+      const menu = wx.getMenuButtonBoundingClientRect && wx.getMenuButtonBoundingClientRect()
+      if (menu && menu.height && menu.top >= statusBarHeight) {
+        const gap = Math.max(0, menu.top - statusBarHeight)
+        navTop = Math.round(menu.top + menu.height + gap)
+        capsuleRight = Math.max(80, Math.round((win.windowWidth || 375) - menu.left + 12))
+      } else {
+        navTop = statusBarHeight + 44
+      }
+    } catch (err) {
+      console.warn('读取胶囊布局失败，使用默认安全区', err)
+    }
+    this.setData({ statusBarHeight, navTop, capsuleRight })
+  },
+
   onShow() {
     this.loadData()
+  },
+
+  onHide() {
+    this.dismissQuickToast()
+  },
+
+  onUnload() {
+    this.dismissQuickToast()
   },
 
   loadData() {
     try {
       const profile = storage.getProfile()
-      if (!profile || (profile.stage === 'pregnant' && !profile.dueDate)) {
+      const blockedStage = profile && ENABLED_STAGES.indexOf(profile.stage) === -1
+      if (!profile || blockedStage || (profile.stage === 'pregnant' && !profile.dueDate)) {
         const hasRecords =
           storage.getKicks().length > 0 ||
           storage.getMaternalWeights().length > 0 ||
@@ -62,12 +130,13 @@ Page({
           if (s.step === 2) return Object.assign({}, s, { done: hasRecords })
           return Object.assign({}, s, { done: false })
         })
-        this.setData({ hasProfile: false, onboardingSteps: steps })
-        return
-      }
-
-      if (profile.stage === 'preconception') {
-        this.loadPreconception(profile)
+        this.setData({
+          hasProfile: false,
+          onboardingSteps: steps,
+          stageNotice: blockedStage
+            ? '检测到旧的备孕档案：备孕功能暂未开放，请重新设置孕期或产后档案。'
+            : ''
+        })
         return
       }
 
@@ -84,11 +153,15 @@ Page({
       const quickActions = [
         { id: 'kick', name: '数胎动', icon: '👣', path: '/pages/kick/index', highlight: hour >= 9 && hour <= 11 },
         { id: 'contraction', name: '数宫缩', icon: '⏱', path: '/pages/contraction/index', highlight: gestational.weeks >= 37 },
-        { id: 'weight', name: '记体重', icon: '⚖️', path: '/pages/maternal-weight/index', highlight: false },
-        { id: 'more', name: '全部工具', icon: '🧰', path: '/pages/tools/tools', tab: true, highlight: false }
+        { id: 'weight', name: '记体重', icon: '⚖️', path: '/pages/maternal-weight/index', highlight: false }
       ]
 
       const weekSummary = this.buildWeekSummary(profile)
+      // 孕期头图：周数降为身份行，把最大字号留给倒计时天数；宝宝大小由下方进度卡唯一呈现
+      const daysLeft = gestational.daysLeft
+      const heroHighlight = daysLeft > 0
+        ? { value: String(daysLeft), unit: '天', desc: '后是预产期' }
+        : { value: '预产期', unit: '', desc: '就在今天' }
 
       this.setData({
         hasProfile: true,
@@ -97,7 +170,11 @@ Page({
         babySize,
         quickActions,
         weekSummary,
-        dueDate: profile.dueDate
+        heroIdentity: gestational.label,
+        heroHighlight,
+        heroStatus: '',
+        heroMetrics: [],
+        stageNotice: ''
       })
     } catch (err) {
       console.error('loadData error', err)
@@ -105,86 +182,111 @@ Page({
     }
   },
 
-  // 备孕模式首页
-  loadPreconception(profile) {
-    const cycles = storage.getCycles()
-    const cycleInfo = getCycleInfo(cycles, profile)
-
-    const quickActions = [
-      {
-        id: 'cycle',
-        name: '周期日历',
-        icon: '🗓',
-        path: '/pages/cycle/index',
-        highlight: cycleInfo.isFertileToday || cycleInfo.isOvulationToday
-      },
-      { id: 'bbt', name: '记体温', icon: '🌡', path: '/pages/bbt/index', highlight: false },
-      {
-        id: 'checklist',
-        name: '备孕清单',
-        icon: '✅',
-        path: '/pages/preconception-checklist/index',
-        highlight: false
-      },
-      { id: 'more', name: '全部工具', icon: '🧰', path: '/pages/tools/tools', tab: true, highlight: false }
-    ]
-
-    // 已开始叶酸打卡但今天还没打 → 首页提醒
-    const preconception = storage.getPreconception()
-    const todayStr = formatDate(new Date())
-    const folateHint =
-      preconception &&
-      preconception.folateDates &&
-      preconception.folateDates.length > 0 &&
-      !preconception.folateDates.includes(todayStr)
-
-    this.setData({
-      hasProfile: true,
-      stage: 'preconception',
-      cycleInfo,
-      quickActions,
-      folateHint: !!folateHint
-    })
-  },
-
-  // 产后（喂养）模式首页
+  // 产后（喂养）模式首页（备孕分支由 utils/features.js 屏蔽，恢复时需补回）
   loadPostpartum(profile) {
     const baby = profile.baby || {}
     const babyAge = getBabyAge(baby.birthDate) || {}
     const feedings = storage.getFeedings()
-    const summary = getTodaySummary(feedings, storage.getDiapers(), storage.getSleeps())
+    const diapers = storage.getDiapers()
+    const sleeps = storage.getSleeps()
+    const summary = getTodaySummary(feedings, diapers, sleeps)
+    const sleepOngoing = sleeps.find((s) => !s.endTime) || null
 
-    // 超过设置的喂奶间隔 → 高亮喂奶入口并提示
+    // 超过设置的喂奶间隔 → 高亮喂奶按钮并提示
     const intervalHours = Number(storage.getSettings().feedingIntervalHours) || 3
     const feedOverdue =
       summary.minutesSinceLastFeed !== null && summary.minutesSinceLastFeed >= intervalHours * 60
+    // 上次喂奶可能来自昨天：文案区分「距上次」与「上次在何时」，不再谎称是今天的
     const feedHint =
       summary.minutesSinceLastFeed === null
-        ? '今天还没有喂奶记录'
-        : `距上次喂奶 ${formatMinutes(summary.minutesSinceLastFeed)}`
+        ? '还没有喂奶记录'
+        : summary.lastFeedIsToday
+          ? `距上次喂奶 ${formatMinutes(summary.minutesSinceLastFeed)}`
+          : `上次喂奶 ${summary.lastFeedDate} ${summary.lastFeedTime}`
 
-    const quickActions = [
-      { id: 'feeding', name: '记喂养', icon: '🍼', path: '/pages/feeding/index', highlight: feedOverdue },
-      { id: 'diaper', name: '记尿布', icon: '🧷', path: '/pages/diaper/index', highlight: false },
+    // 日龄 / 月龄是慢变量（每天只 +1），不再占 68rpx 主标题位：
+    // 与月龄、阶段提示合成一行轻量身份信息，把最大字号让给今日总量
+    const isSmallAge = !!babyAge.isSmallAge
+    const ageMain = isSmallAge ? babyAge.dayLabel : (babyAge.label || '宝宝已出生')
+    const ageRef = isSmallAge
+      ? (babyAge.months === 0
+          ? `距满月还有 ${Math.max(1, 28 - babyAge.days)} 天`
+          : babyAge.monthLabel)
+      : ''
+    const heroIdentity = [ageMain, ageRef, babyAge.stageHint || '记录宝宝每一天的成长']
+      .filter(Boolean).join(' · ')
+
+    // 三格只负责「看」：主值只放总量并放大，次数与其余构成收进标签行的小字
+    const feedPieces = []
+    if (summary.bottleMl > 0) feedPieces.push(summary.bottleMl + ' ml')
+    if (summary.breastMin > 0) feedPieces.push(formatMinutes(summary.breastMin))
+    if (summary.solidCount > 0) feedPieces.push('辅食 ' + summary.solidCount + ' 次')
+    const feedMain = feedPieces.length ? feedPieces[0] : '暂无记录'
+    // 只有辅食时主值已写「N 次」，标签行不再重复一遍次数
+    const showFeedCount = summary.feedCount > 0 && feedMain.indexOf('次') === -1
+    const feedNote = [
+      showFeedCount ? summary.feedCount + ' 次' : '',
+      feedPieces.length > 1 ? feedPieces.slice(1).join(' · ') : ''
+    ].filter(Boolean).join(' · ')
+    const diaperNote = [
+      summary.wetCount > 0 ? '尿 ' + summary.wetCount : '',
+      summary.dirtyCount > 0 ? '便 ' + summary.dirtyCount : ''
+    ].filter(Boolean).join(' · ')
+    const heroMetrics = [
       {
-        id: 'sleep',
-        name: '记睡眠',
-        icon: '😴',
-        path: '/pages/sleep/index',
-        highlight: !!storage.getSleeps().find((s) => !s.endTime)
+        icon: '🍼', label: '喂养',
+        value: feedMain,
+        note: feedNote,
+        path: '/pages/feeding/index', highlight: feedOverdue,
+        empty: feedPieces.length === 0
       },
-      { id: 'more', name: '全部工具', icon: '🧰', path: '/pages/tools/tools', tab: true, highlight: false }
+      {
+        icon: '🧷', label: '尿布',
+        value: summary.diaperCount > 0 ? `${summary.diaperCount} 次` : '暂无记录',
+        note: diaperNote,
+        path: '/pages/diaper/index', highlight: false,
+        empty: summary.diaperCount === 0
+      },
+      {
+        icon: '😴', label: '睡眠',
+        value: summary.sleepMin > 0
+          ? formatMinutes(summary.sleepMin)
+          : (sleepOngoing ? '进行中' : '暂无记录'),
+        note: summary.sleepMin > 0
+          ? `${summary.sleepCount} 段 · 夜间 ${summary.nightText}`
+          : (sleepOngoing ? '宝宝正在睡' : ''),
+        path: '/pages/sleep/index', highlight: !!sleepOngoing,
+        empty: summary.sleepMin === 0 && !sleepOngoing
+      }
+    ]
+
+    // 一键操作条：圆外只留一行文案——具体值放主行，状态交给图标 / 右上角小点 / 操作后的轻提示
+    const template = prefs.getFeedTemplate()
+    const quickBar = [
+      {
+        id: 'feeding', icon: '🍼',
+        label: template ? `记 ${template.amountMl} ml` : '去记第一笔',
+        highlight: feedOverdue
+      },
+      { id: 'diaper', icon: '💩', label: '记便便', highlight: false },
+      {
+        id: 'sleep', icon: sleepOngoing ? '☀️' : '😴',
+        label: sleepOngoing ? '宝宝醒了' : '宝宝睡着了',
+        highlight: !!sleepOngoing
+      }
     ]
 
     this.setData({
       hasProfile: true,
       stage: 'postpartum',
       babyAge,
-      baby,
-      summary,
-      feedHint,
-      feedOverdue,
-      quickActions
+      heroIdentity,
+      heroHighlight: {},
+      heroStatus: feedHint,
+      heroMetrics,
+      quickBar,
+      recentRecords: decorateRecent(getRecentRecords(feedings, diapers, sleeps, 3)),
+      stageNotice: ''
     })
   },
 
@@ -216,7 +318,8 @@ Page({
     let contractionCount24h = 0
     contractions.forEach((session) => {
       session.records.forEach((r) => {
-        if (new Date(r.startTime).getTime() >= dayAgo) contractionCount24h += 1
+        const t = parseDateTime(r.startTime)
+        if (t && t.getTime() >= dayAgo) contractionCount24h += 1
       })
     })
 
@@ -227,18 +330,6 @@ Page({
     wx.navigateTo({ url: '/pages/profile/edit' })
   },
 
-  goCycle() {
-    wx.navigateTo({ url: '/pages/cycle/index' })
-  },
-
-  goChecklist() {
-    wx.navigateTo({ url: '/pages/preconception-checklist/index' })
-  },
-
-  goToolsTab() {
-    wx.switchTab({ url: '/pages/tools/tools' })
-  },
-
   goTool(e) {
     const { path, tab } = e.currentTarget.dataset
     if (tab) {
@@ -246,5 +337,220 @@ Page({
     } else {
       wx.navigateTo({ url: path })
     }
+  },
+
+  // ---------- 首页一键记录 ----------
+
+  onQuickAction(e) {
+    // 极快双击在第一次 setData 前就会连来两次，先用短锁拦住；
+    // 更长时间跨度的重复由 confirmDuplicate 的 5 分钟窗口兜底
+    if (Date.now() < (this._quickLockUntil || 0)) return
+    this._quickLockUntil = Date.now() + 500
+    const id = e.currentTarget.dataset.id
+    if (id === 'feeding') this.quickFeed()
+    else if (id === 'diaper') this.quickDiaper()
+    else if (id === 'sleep') this.quickSleep()
+  },
+
+  // 5 分钟内出现过同类记录 → 二次确认，防连点 / 误触产生重复
+  isWithinMinutes(date, time, minutes, now) {
+    const target = parseDateTime(`${date} ${time || '00:00'}`)
+    if (!target) return false
+    const delta = now.getTime() - target.getTime()
+    return delta >= 0 && delta <= minutes * 60 * 1000
+  },
+
+  confirmDuplicate(content, commit) {
+    wx.showModal({
+      title: '可能记重了',
+      content,
+      confirmText: '再记一笔',
+      cancelText: '不用了',
+      success: (res) => { if (res.confirm) commit() }
+    })
+  },
+
+  /* 一键操作的即时反馈：不用系统黑框 toast，改成操作条下方的浅色胶囊。
+     写出「记了什么 + 几点」，并就地给一个撤销；3 秒后自动收起。
+     最近记录里那条常驻撤销仍在，负责更久之后的纠错。 */
+  showQuickFeedback({ actionId, text, undo, error }) {
+    const quickToast = {
+      visible: true,
+      text,
+      time: formatTime(new Date()),
+      kind: undo ? undo.kind : '',
+      id: undo ? undo.id : '',
+      error: !!error
+    }
+    this.setData({ quickToast, justDoneId: error ? '' : (actionId || '') })
+
+    if (this._toastTimer) clearTimeout(this._toastTimer)
+    if (this._doneTimer) clearTimeout(this._doneTimer)
+    if (!error) {
+      if (wx.vibrateShort) wx.vibrateShort({ type: 'light', fail: () => {} })
+      if (actionId) {
+        this._doneTimer = setTimeout(() => this.setData({ justDoneId: '' }), 1100)
+      }
+    }
+    this._toastTimer = setTimeout(() => {
+      this.dismissQuickToast()
+    }, error ? 2600 : 3200)
+  },
+
+  dismissQuickToast() {
+    if (this._toastTimer) clearTimeout(this._toastTimer)
+    if (this._doneTimer) clearTimeout(this._doneTimer)
+    this._toastTimer = null
+    this._doneTimer = null
+    // 撤销 / 切页时一并收掉按钮上的 ✓，否则定时器被清后成功态会一直挂着
+    const patch = {}
+    if (this.data.quickToast.visible) {
+      patch.quickToast = Object.assign({}, this.data.quickToast, { visible: false })
+    }
+    if (this.data.justDoneId) patch.justDoneId = ''
+    if (Object.keys(patch).length) this.setData(patch)
+  },
+
+  quickFeed() {
+    const template = prefs.getFeedTemplate()
+    if (!template) {
+      wx.navigateTo({ url: '/pages/feeding/index' })
+      return
+    }
+    const now = new Date()
+    const duplicate = storage.getFeedings().find((f) =>
+      f.type === 'bottle' &&
+      Number(f.amountMl) === template.amountMl &&
+      this.isWithinMinutes(f.date, f.startTime, DUPLICATE_WINDOW_MIN, now)
+    )
+    const commit = () => this.commitQuickFeed(template, now)
+    if (duplicate) {
+      this.confirmDuplicate(`${duplicateWho(duplicate)}${duplicate.startTime} 刚记过 ${template.amountMl} ml，确定再记一笔吗？`, commit)
+    } else {
+      commit()
+    }
+  },
+
+  commitQuickFeed(template, now) {
+    const id = storage.generateId()
+    storage.saveFeeding({
+      id,
+      type: 'bottle',
+      date: formatDate(now),
+      startTime: formatTime(now),
+      amountMl: template.amountMl,
+      milkType: template.milkType,
+      source: 'quick'
+    })
+    this.loadData()
+    this.showQuickFeedback({
+      actionId: 'feeding',
+      text: `已记 ${template.amountMl} ml`,
+      undo: { kind: 'feeding', id }
+    })
+  },
+
+  // 一键「记便便」写的是便便（dirty）：按钮写什么就落什么，不替用户猜性状
+  quickDiaper() {
+    const now = new Date()
+    // 「尿 + 便」也算刚记过便便，避免连点堆出多条便便记录
+    const duplicate = storage.getDiapers().find((d) =>
+      (d.type === 'dirty' || d.type === 'both') && this.isWithinMinutes(d.date, d.time, DUPLICATE_WINDOW_MIN, now)
+    )
+    const commit = () => {
+      const id = storage.generateId()
+      storage.saveDiaper({
+        id,
+        date: formatDate(now),
+        time: formatTime(now),
+        type: 'dirty',
+        texture: '',
+        source: 'quick'
+      })
+      this.loadData()
+      this.showQuickFeedback({
+        actionId: 'diaper',
+        text: '已记便便',
+        undo: { kind: 'diaper', id }
+      })
+    }
+    if (duplicate) {
+      this.confirmDuplicate(`${duplicateWho(duplicate)}${duplicate.time} 刚记过一次便便，确定再记一笔吗？`, commit)
+    } else {
+      commit()
+    }
+  },
+
+  quickSleep() {
+    const ongoing = storage.getSleeps().find((s) => !s.endTime)
+    const now = new Date()
+    if (ongoing) {
+      const start = VALID_TIME.test(String(ongoing.startTime || ''))
+        ? parseDateTime(`${ongoing.date} ${ongoing.startTime}`)
+        : null
+      if (!start || isNaN(start.getTime())) {
+        this.showQuickFeedback({ text: '入睡时间无效，请到睡眠页处理', error: true })
+        return
+      }
+      const durationMin = Math.max(1, Math.round((now.getTime() - start.getTime()) / 60000))
+      storage.saveSleep(Object.assign({}, ongoing, {
+        endTime: formatDateTime(now).slice(11),
+        endDate: formatDate(now),
+        durationMin
+      }))
+      this.loadData()
+      // 结束是状态切换，按钮自身已变化；不再叠 ✓，也不给撤销（避免撤销把整段睡眠删掉）
+      this.showQuickFeedback({ text: `睡了 ${formatMinutes(durationMin)}` })
+    } else {
+      const id = storage.generateId()
+      storage.saveSleep({
+        id,
+        date: formatDate(now),
+        startTime: formatTime(now),
+        endTime: '',
+        durationMin: 0,
+        kind: getSleepKind(formatTime(now))
+      })
+      this.loadData()
+      this.showQuickFeedback({
+        text: '开始计时 · 再按一次结束',
+        undo: { kind: 'sleep', id }
+      })
+    }
+  },
+
+  // 轻提示条上的撤销：与最近记录共用同一套删除逻辑
+  onToastUndo() {
+    const { kind, id } = this.data.quickToast
+    if (!id) return
+    this.undoRecord(kind, id)
+    this.dismissQuickToast()
+  },
+
+  undoRecord(kind, id) {
+    if (!id) return
+    // 撤销归属：别人的记录不显示撤销按钮，这里再挡一次伪造的 dataset
+    if (family.isActive()) {
+      const list = kind === 'feeding' ? storage.getFeedings()
+        : kind === 'diaper' ? storage.getDiapers()
+          : kind === 'sleep' ? storage.getSleeps() : []
+      const target = list.find((item) => item.id === id)
+      if (target && target.authorOpenid && target.authorOpenid !== family.getMyOpenid()) {
+        wx.showToast({ title: '只能撤销自己记的那一笔', icon: 'none' })
+        return
+      }
+    }
+    if (kind === 'feeding') storage.deleteFeeding(id)
+    else if (kind === 'diaper') storage.deleteDiaper(id)
+    else if (kind === 'sleep') storage.deleteSleep(id)
+    this.loadData()
+  },
+
+  // 最近记录里的撤销：一键记录的持久纠错兜底
+  onUndo(e) {
+    const { kind, id } = e.currentTarget.dataset
+    if (!id) return
+    this.undoRecord(kind, id)
+    this.dismissQuickToast()
   }
 })

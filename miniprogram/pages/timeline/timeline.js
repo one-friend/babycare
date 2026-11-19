@@ -1,21 +1,31 @@
 const storage = require('../../utils/storage')
-const { VACCINE_SCHEDULE, MILESTONE_LIST } = require('../../utils/constants')
+const { MILESTONE_LIST } = require('../../utils/constants')
+const { isToolEnabled } = require('../../utils/features')
+const vaccineUtil = require('../../utils/vaccine')
+
+const INITIAL_DISPLAY_COUNT = 50
+const LOAD_MORE_STEP = 30
+
+// 备孕阶段由 utils/features.js 屏蔽：历史备孕记录既不提供筛选项，也不混入时间轴
+const BLOCKED_TYPES = ['period', 'bbt', 'ovulation_test', 'intercourse']
+// 胎儿体重入口隐藏后不再提供专属筛选；历史估重记录仍留在「全部」里可见
+const SHOW_FETAL_WEIGHT_FILTER = isToolEnabled('fetal-weight')
 
 const TYPE_MAP = {
-  kick: { icon: '👣', title: '胎动记录', color: '#FF8A80' },
-  contraction: { icon: '⏱', title: '宫缩记录', color: '#80CBC4' },
-  maternal_weight: { icon: '⚖️', title: '体重记录', color: '#9575CD' },
-  fetal_weight: { icon: '📊', title: '胎儿体重', color: '#FFB74D' },
-  period: { icon: '🩸', title: '月经记录', color: '#F48FB1' },
-  bbt: { icon: '🌡', title: '基础体温', color: '#FF8A65' },
-  ovulation_test: { icon: '🧪', title: '排卵试纸', color: '#BA68C8' },
-  intercourse: { icon: '💑', title: '同房记录', color: '#E57373' },
-  feeding: { icon: '🍼', title: '喂养记录', color: '#FF8A80' },
-  diaper: { icon: '🧷', title: '尿布记录', color: '#4FC3F7' },
-  sleep: { icon: '😴', title: '睡眠记录', color: '#9575CD' },
-  growth: { icon: '📈', title: '生长记录', color: '#66BB6A' },
-  vaccine: { icon: '💉', title: '疫苗接种', color: '#26A69A' },
-  milestone: { icon: '🌟', title: '里程碑', color: '#FFA726' }
+  kick: { icon: '👣', title: '胎动记录', color: '#3C7A66' },
+  contraction: { icon: '⏱', title: '宫缩记录', color: '#6E9E8B' },
+  maternal_weight: { icon: '⚖️', title: '体重记录', color: '#7C93B8' },
+  fetal_weight: { icon: '📊', title: '胎儿体重', color: '#D3905E' },
+  period: { icon: '🩸', title: '月经记录', color: '#C48B7F' },
+  bbt: { icon: '🌡', title: '基础体温', color: '#D3905E' },
+  ovulation_test: { icon: '🧪', title: '排卵试纸', color: '#7C93B8' },
+  intercourse: { icon: '💑', title: '同房记录', color: '#C48B7F' },
+  feeding: { icon: '🍼', title: '喂养记录', color: '#3C7A66' },
+  diaper: { icon: '🧷', title: '尿布记录', color: '#7C93B8' },
+  sleep: { icon: '😴', title: '睡眠记录', color: '#7C93B8' },
+  growth: { icon: '📈', title: '生长记录', color: '#7FA27C' },
+  vaccine: { icon: '💉', title: '疫苗接种', color: '#3C7A66' },
+  milestone: { icon: '🌟', title: '里程碑', color: '#D3905E' }
 }
 
 const OVULATION_LABELS = {
@@ -47,13 +57,18 @@ Page({
     filter: 'all',
     hasProfile: false,
     emptyHint: '',
-    displayCount: 50,
-    hasMore: false
+    displayCount: INITIAL_DISPLAY_COUNT,
+    hasMore: false,
+    showFetalWeightFilter: SHOW_FETAL_WEIGHT_FILTER
   },
 
   onShow() {
     const profile = storage.getProfile()
-    this.setData({ hasProfile: !!profile })
+    // 入口隐藏后若用户仍停在「胎儿」筛选，回到「全部」以免出现空列表
+    const filter = !SHOW_FETAL_WEIGHT_FILTER && this.data.filter === 'fetal_weight'
+      ? 'all'
+      : this.data.filter
+    this.setData({ hasProfile: !!profile, filter, showFetalWeightFilter: SHOW_FETAL_WEIGHT_FILTER })
     this.loadTimeline()
   },
 
@@ -191,15 +206,16 @@ Page({
       }, TYPE_MAP.growth)
     })
 
-    const vaccineRecords = storage.getVaccines().records || {}
-    const vaccines = Object.keys(vaccineRecords).map((vid) => {
-      const meta = VACCINE_SCHEDULE.find((v) => v.id === vid) || {}
+    // 疫苗改读 v2 实例清单：名称用打卡时留下的 doneName 快照，
+    // 换方案、停用或删掉某一针之后，历史记录仍显示得出正确名字
+    const vaccineRecords = vaccineUtil.getTimelineRecords(storage.getVaccines())
+    const vaccines = vaccineRecords.map((v) => {
       return Object.assign({
-        id: `vac_${vid}`,
+        id: v.id,
         type: 'vaccine',
-        datetime: vaccineRecords[vid],
-        date: vaccineRecords[vid],
-        summary: `${meta.name || vid} ${meta.dose || ''}`
+        datetime: v.date,
+        date: v.date,
+        summary: v.summary
       }, TYPE_MAP.vaccine)
     })
 
@@ -230,7 +246,9 @@ Page({
       ...growth,
       ...vaccines,
       ...milestones
-    ].sort((a, b) => (a.datetime < b.datetime ? 1 : -1))
+    ]
+      .filter((item) => BLOCKED_TYPES.indexOf(item.type) === -1)
+      .sort((a, b) => (a.datetime < b.datetime ? 1 : -1))
 
     const filteredItems = this.applyFilter(items, this.data.filter)
     const emptyHint = this.getEmptyHint(this.data.filter, items.length)
@@ -240,10 +258,12 @@ Page({
   },
 
   loadMore() {
-    const displayCount = this.data.displayCount + 30
+    const displayCount = this.data.displayCount + LOAD_MORE_STEP
+    // 基于当前筛选结果集重算 hasMore，避免筛选切换后按钮状态滞后
+    const filteredItems = this.applyFilter(this.data.items, this.data.filter)
     this.setData({
       displayCount,
-      hasMore: this.data.filteredItems.length > displayCount
+      hasMore: filteredItems.length > displayCount
     })
   },
 
@@ -302,7 +322,14 @@ Page({
   updateFilter(filter) {
     const filteredItems = this.applyFilter(this.data.items, filter)
     const emptyHint = this.getEmptyHint(filter, this.data.items.length)
-    this.setData({ filter, filteredItems, emptyHint })
+    // 切换筛选后回到初始展示条数并重新计算 hasMore
+    this.setData({
+      filter,
+      filteredItems,
+      emptyHint,
+      displayCount: INITIAL_DISPLAY_COUNT,
+      hasMore: filteredItems.length > INITIAL_DISPLAY_COUNT
+    })
   },
 
   goProfile() {

@@ -1,23 +1,12 @@
 <view class="container">
-  <!-- 今日摘要 -->
-  <view class="card today-card">
-    <view class="today-item">
-      <view class="today-num">{{summary.feedCount || 0}}</view>
-      <view class="today-label">今日喂养</view>
-    </view>
-    <view class="today-item">
-      <view class="today-num">{{summary.breastMin || 0}}<text class="today-unit">分</text></view>
-      <view class="today-label">母乳</view>
-    </view>
-    <view class="today-item">
-      <view class="today-num">{{summary.bottleMl || 0}}<text class="today-unit">ml</text></view>
-      <view class="today-label">瓶喂</view>
-    </view>
-    <view class="today-item">
-      <view class="today-num">{{summary.lastFeedTime || '--:--'}}</view>
-      <view class="today-label">上次喂奶</view>
+  <!-- 今日摘要：只展示真正记过的项，不摆 0 值占位 -->
+  <view class="card today-card" wx:if="{{todayStats.length}}">
+    <view class="today-item" wx:for="{{todayStats}}" wx:key="label">
+      <view class="today-num">{{item.value}}</view>
+      <view class="today-label">{{item.label}}</view>
     </view>
   </view>
+  <view class="card text-muted" wx:else>今天还没有喂养记录，选一种方式开始记一笔</view>
 
   <!-- 类型切换 -->
   <view class="tab-bar">
@@ -40,7 +29,7 @@
         <view class="timer-action">{{runningSide === 'right' ? '点击暂停' : '开始'}}</view>
       </view>
     </view>
-    <button class="btn-primary btn-block" bindtap="saveBreast">结束并保存</button>
+    <button class="btn-primary btn-block" bindtap="saveBreast" hover-class="button-hover">结束并保存</button>
     <view class="text-muted timer-tip">点一侧开始计时，换边时点另一侧即可，自动累计</view>
   </view>
 
@@ -48,7 +37,7 @@
   <view class="card" wx:if="{{tab === 'bottle'}}">
     <view class="form-item">
       <text class="form-label">奶量 (ml)</text>
-      <input class="form-input" type="number" placeholder="如 120" value="{{amountMl}}" data-field="amountMl" bindinput="onInput" />
+      <input class="form-input" type="number" placeholder="如 120" value="{{amountMl}}" data-field="amountMl" bindinput="onInput" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">奶类</text>
@@ -68,14 +57,14 @@
         <view class="form-picker">{{bottleTime}}</view>
       </picker>
     </view>
-    <button class="btn-primary btn-block" bindtap="saveBottle">保存</button>
+    <button class="btn-primary btn-block" bindtap="saveBottle" hover-class="button-hover">保存</button>
   </view>
 
   <!-- 辅食 -->
   <view class="card" wx:if="{{tab === 'solid'}}">
     <view class="form-item">
       <text class="form-label">吃了什么</text>
-      <input class="form-input" placeholder="如 米粉、南瓜泥" value="{{food}}" data-field="food" bindinput="onInput" />
+      <input class="form-input" placeholder="如 米粉、南瓜泥" value="{{food}}" data-field="food" bindinput="onInput" placeholder-class="form-placeholder" />
     </view>
     <view class="form-item">
       <text class="form-label">接受度</text>
@@ -89,7 +78,7 @@
         >{{item.label}}</view>
       </view>
     </view>
-    <button class="btn-primary btn-block" bindtap="saveSolid">保存</button>
+    <button class="btn-primary btn-block" bindtap="saveSolid" hover-class="button-hover">保存</button>
   </view>
 
   <!-- 今日记录 -->

@@ -82,8 +82,10 @@ function interpolate(table, ageMonths) {
  * @param gender 'boy' | 'girl'（其他值默认按 boy）
  * @returns {{ p3, p50, p97, status: 'low'|'normal'|'high', label, text }}
  */
+// 简化 WHO 表仅覆盖 0~24 月（9 个整月龄采样点），超出范围不给评估结论
 function evaluateGrowth(metric, gender, ageMonths, value) {
   if (value == null || isNaN(value)) return null
+  if (!Number.isFinite(Number(ageMonths)) || Number(ageMonths) > 24) return null
   const [p3, p50, p97] = interpolate(getTable(metric, gender), ageMonths)
   let status = 'normal'
   if (value < p3) status = 'low'

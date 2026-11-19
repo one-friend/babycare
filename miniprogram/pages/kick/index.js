@@ -3,7 +3,7 @@ const { formatDate } = require('../../utils/date')
 
 const MODES = [
   { id: '1hour', name: '固定1小时', desc: '1小时内记录有效胎动', duration: 60 },
-  { id: '12hour', name: '12小时制', desc: '早8点-晚8点累计10次', duration: 720 },
+  { id: '12hour', name: '12小时制', desc: '早8点-晚8点 · 12 小时 ≥30 次达标', duration: 720 },
   { id: 'custom', name: '自定义', desc: '自定义计时时长', duration: 30 }
 ]
 
