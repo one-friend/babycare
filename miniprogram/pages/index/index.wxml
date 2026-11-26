@@ -1,4 +1,4 @@
-<view class="index-root">
+<view class="index-root {{skipEnter ? 'no-enter' : ''}}">
   <view wx:if="{{hasProfile}}" class="hero rise-in">
     <view class="hero-decor">
       <view class="decor-arc"></view>
@@ -66,6 +66,7 @@
       <view class="welcome-desc">孕期到宝宝日常，记录、工具与趋势都在这里</view>
       <button class="btn-primary welcome-btn" hover-class="button-hover" bindtap="goProfile">设置我的档案</button>
       <view class="welcome-hint">约 30 秒 · 选择阶段即可开始</view>
+      <view wx:if="{{cloudHint}}" class="welcome-cloud-hint {{cloudHintError ? 'is-error' : ''}}">{{cloudHint}}</view>
     </view>
   </view>
 
@@ -268,5 +269,24 @@
     </block>
 
     <view class="disclaimer">本小程序所有计算与建议仅供参考，不能替代医疗诊断。</view>
+  </view>
+
+  <!-- 冷启动过渡：品牌行与首页头图导航行同位（同 navTop / 左 padding / 字阶），
+       淡出时品牌不动，只有中间加载区消失、下方内容出现，避免整屏位移感 -->
+  <view wx:if="{{bootVisible}}" class="boot-mask {{bootLeaving ? 'is-leaving' : ''}}" catchtap="onBootTap" catchtouchmove="onBootTap">
+    <view class="boot-inner" style="height: {{navTop}}px; padding-top: {{statusBarHeight}}px;">
+      <view class="boot-brand"><view class="boot-mark"></view><view class="boot-name">{{brandName}}</view></view>
+    </view>
+    <view class="boot-lead">
+      <view class="boot-slogan"><view class="boot-slogan-rule"></view><view class="boot-slogan-text">{{brandSlogan}}</view></view>
+    </view>
+    <view class="boot-center">
+      <view class="boot-dots">
+        <view class="boot-dot boot-dot-a"></view>
+        <view class="boot-dot boot-dot-b"></view>
+        <view class="boot-dot boot-dot-c"></view>
+      </view>
+      <view class="boot-hint">正在取回你的记录…</view>
+    </view>
   </view>
 </view>

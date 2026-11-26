@@ -79,10 +79,25 @@ function getProfile() {
     profile.stage = profile.dueDate ? 'pregnant' : 'preconception'
     set(KEYS.PROFILE, profile)
   }
-  if (!profile) return profile
-  const sharedBaby = get(KEYS.FAMILY_BABY, null)
-  if (sharedBaby && Object.keys(sharedBaby).length) {
-    profile.baby = Object.assign({}, profile.baby || {}, sharedBaby)
+  // 共享档案只在空间激活时参与视图；退出空间后残留的本地 key 不应继续生效。
+  const sharedBaby = family.isActive() ? get(KEYS.FAMILY_BABY, null) : null
+  const hasSharedBaby = !!(sharedBaby && Object.keys(sharedBaby).length)
+  if (!profile) {
+    // 加入空间的家人通常从没设过自己的私有档案：共享宝宝档案就是他的档案。
+    // 不落盘、不推私有云端——退出空间后自然回到「未设置档案」，也不能凭空
+    // 在成员的私有域里造出一份不属于自己的产后档案。
+    return hasSharedBaby
+      ? { stage: 'postpartum', baby: Object.assign({}, sharedBaby) }
+      : profile
+  }
+  if (hasSharedBaby) {
+    // 返回副本，不改动 get() 取出的对象：空间内共享单元是宝宝，首页结构一律
+    // 按产后走。成员私有的孕期 / 备孕档案仍完整保留在私有域，只是不决定首页
+    // 展示（否则加入空间后记录全不见），退出空间后原档案原样生效。
+    return Object.assign({}, profile, {
+      stage: 'postpartum',
+      baby: Object.assign({}, profile.baby || {}, sharedBaby)
+    })
   }
   return profile
 }
@@ -101,7 +116,10 @@ function saveProfile(profile) {
     }
   }
   set(KEYS.PROFILE, next)
-  sync.enqueueUpsert(KEYS.PROFILE, next)
+  // 返回 Promise<{ok, error}>：用户显式保存必须等到云端给出明确结果，
+  // 页面不能再只凭「本地写成功」就弹「保存成功」。
+  // 失败时 sync 会把 op 留在 outbox 继续补推，不丢档案。
+  return sync.saveProfileNow(next)
 }
 
 // 共享记录落本地时先补作者，回流前也能在最近记录里显示「谁记的」
@@ -588,7 +606,11 @@ function mergeSingleton(key, cloudData, cloudUpdatedAt) {
   // 整对象单例按时间戳比较：云端比本地新才覆盖，避免旧快照把新方案合回来
   const cloudStamp = cloudUpdatedAt || 0
   const localStamp = meta ? sync.getSingletonUpdatedAt(meta.type) : 0
-  if (local === null || cloudStamp > localStamp) {
+  // 两边都没有时间戳时（旧版云端文档 / 清缓存后本地生成的默认档案）以云端为准：
+  // 否则 0 > 0 不成立，换设备恢复会永远拉不回档案
+  const cloudWins = local === null || cloudStamp > localStamp ||
+    (cloudStamp === 0 && localStamp === 0)
+  if (cloudWins) {
     set(key, cloudData)
     if (meta) sync.setSingletonUpdatedAt(meta.type, cloudStamp)
   }
@@ -610,6 +632,23 @@ function mergeAll(cloud) {
   sync.SINGLETON_TYPES.forEach(({ key, type }) => {
     mergeSingleton(key, cloud.singles[type], stamps[type])
   })
+}
+
+// 启动过渡快速通道：只把云端档案合回本地，让首页结构能立刻定下来。
+// 复用 mergeSingleton 的时间戳比较与待推队列保护：本地有未推送的修改时
+// 绝不被云端旧快照覆盖。其余单例与记录仍由随后的 syncFromCloud() 全量合并。
+function applyProfileFast(snapshot) {
+  if (!snapshot || snapshot.data === undefined || snapshot.data === null) return false
+  mergeSingleton(KEYS.PROFILE, snapshot.data, snapshot.updatedAt)
+  return !!getProfile()
+}
+
+// 共享空间成员没有私有 profile，启动屏等的是空间里的宝宝档案而不是 user_data。
+// 与 applyProfileFast 同样复用 mergeSingleton 的时间戳 / 待推队列保护。
+function applyFamilyProfileFast(snapshot) {
+  if (!snapshot || !snapshot.data || !family.isActive()) return false
+  mergeSingleton(KEYS.FAMILY_BABY, snapshot.data, snapshot.updatedAt)
+  return !!getProfile()
 }
 
 // 云端往返顺序：拉取快照 -> 首次启用时显式全量首传 -> 补推队列 -> 合并回流。
@@ -648,6 +687,18 @@ function syncFromCloud() {
           snapshot.singles[type] = shared.singles[type]
           snapshot.singlesUpdatedAt[type] = (shared.singlesUpdatedAt || {})[type] || 0
         })
+      }
+      // 存量空间自愈：早期 create 只写了 families 主档，没把宝宝档案写进
+      // family_data。owner 本机有私有档案所以一直正常，但没有私有档案的成员
+      // 读不到共享 baby，首页只会停在「设置我的档案」。owner 每次同步发现云端
+      // 缺 baby 就补推一次，历史空间无需重建，也不用改云函数重新部署。
+      const cloudBaby = snapshot.singles.baby
+      if (family.isOwner() && (!cloudBaby || !Object.keys(cloudBaby).length)) {
+        const privateBaby = (get(KEYS.PROFILE, null) || {}).baby || {}
+        if (Object.keys(privateBaby).length) {
+          set(KEYS.FAMILY_BABY, Object.assign({}, privateBaby))
+          sync.enqueueUpsert(KEYS.FAMILY_BABY, Object.assign({}, privateBaby))
+        }
       }
       return sync.initialUploadIfNeeded(snapshot)
         .then(() => sync.flush(true))
@@ -719,5 +770,7 @@ module.exports = {
   clearAllData,
   clearSharedLocal,
   authorLabel,
+  applyProfileFast,
+  applyFamilyProfileFast,
   syncFromCloud
 }

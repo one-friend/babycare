@@ -32,6 +32,9 @@ const SHARED_KEY_META = {
 
 const SHARED_LIST_KEYS = ['bc_feedings', 'bc_diapers', 'bc_sleeps', 'bc_growth']
 const SHARED_SINGLETON_KEYS = ['bc_family_baby', 'bc_family_settings', 'bc_vaccines', 'bc_milestones']
+// 本地共享宝宝档案的 key，从 SHARED_KEY_META 反查，避免两处硬编码不一致
+const FAMILY_BABY_KEY = SHARED_SINGLETON_KEYS
+  .filter((key) => SHARED_KEY_META[key].type === 'baby')[0]
 // 共享域单例里只有 owner 能改的：改宝宝出生日期会重算针次，换疫苗方案会重建整份清单。
 // 提醒间隔 family_settings 不在此列——成员都能调，误改影响很小。
 const OWNER_ONLY_TYPES = ['baby', 'vaccines']
@@ -222,6 +225,31 @@ function fetchShared() {
   return call('read', { familyId: getFamilyId() })
 }
 
+// 启动屏只等「决定页面结构」的档案。共享空间成员没有私有 profile，
+// 空间里的宝宝档案同样能定下产后首页：本机已有就直接读，没有才走一次
+// info（恢复空间归属）+ read（读共享域），复用现有 action，不改云函数。
+function fetchBabyFast() {
+  if (!isEnabled()) return Promise.resolve(null)
+  if (isActive()) {
+    try {
+      const local = wx.getStorageSync(FAMILY_BABY_KEY)
+      if (local && typeof local === 'object' && Object.keys(local).length) {
+        return Promise.resolve({ data: local, updatedAt: 0 })
+      }
+    } catch (e) {
+      // 读本地失败继续走云端恢复
+    }
+  }
+  return restore()
+    .then((active) => (active ? call('read', { familyId: getFamilyId() }) : null))
+    .then((shared) => {
+      const baby = shared && shared.singles && shared.singles.baby
+      if (!baby || !Object.keys(baby).length) return null
+      return { data: baby, updatedAt: (shared.singlesUpdatedAt || {}).baby || 0 }
+    })
+    .catch(() => null)
+}
+
 function writeOp(op) {
   return call('write', {
     familyId: getFamilyId(),
@@ -284,6 +312,7 @@ module.exports = {
   clearLocalShared,
   forgetSpace,
   fetchShared,
+  fetchBabyFast,
   writeOp,
   migrate,
   diagnose,

@@ -7,10 +7,32 @@ const { ENABLED_STAGES } = require('../../utils/features')
 const { TOOL_LIST } = require('../../utils/constants')
 const { NAME: BRAND_NAME, SLOGAN: BRAND_SLOGAN } = require('../../utils/brand')
 const family = require('../../utils/family')
+const sync = require('../../utils/sync')
 
 const DUPLICATE_WINDOW_MIN = 5
 // parseDateTime 会宽松地忽略尾部非法字符并回退到 00:00，睡眠时长必须先校验时间格式
 const VALID_TIME = /^\d{1,2}:\d{2}$/
+
+// 启动过渡：只在本机无档案且云同步开启时出现。
+// 必须在 Page() 的 data 初值里算好——等 onLoad 再 setData，首屏已经把
+// 引导页渲染出来了，用户就会看到「闪一下设置档案，再跳回首页」。
+// 判定只依赖静态配置 + 本地存储，刻意不读 pullSettled：tabBar 页面 JS 会被
+// 预加载，模块顶层执行时 sync.init() 未必跑过，闸门状态不可靠；一旦判定为
+// false，首屏就直接渲染引导页，过渡层等于没加。
+const BOOT_FRAME_MS = 50
+// 快速通道可能一百多毫秒就回来，品牌屏「一闪而过」同样会被感知成闪：
+// 至少稳定展示这么久，再开始淡出（上限由 5s 超时兜住）
+const BOOT_MIN_VISIBLE_MS = 350
+const BOOT_FADE_MS = 320
+const BOOT_TIMEOUT_MS = 5000
+function needBootMask() {
+  try {
+    const status = sync.getStatus()
+    return !!status.enabled && !storage.getProfile()
+  } catch (e) {
+    return false
+  }
+}
 
 // 共享空间里最近记录带作者，撤销只对自己记的那一笔开放
 function decorateRecent(list) {
@@ -46,6 +68,11 @@ Page({
   data: {
     brandName: BRAND_NAME,
     brandSlogan: BRAND_SLOGAN,
+    bootVisible: needBootMask(),
+    bootLeaving: false,
+    // 需要启动过渡的这一次，整页禁用 rise-in：底层内容一创建就是最终静止状态。
+    // 生命周期内保持不变，移除 class 时动画也不会重新播放。
+    skipEnter: needBootMask(),
     hasProfile: false,
     stage: '',
     heroIdentity: '',
@@ -57,6 +84,8 @@ Page({
     quickToast: { visible: false, text: '', time: '', kind: '', id: '', error: false },
     recentRecords: [],
     stageNotice: '',
+    cloudHint: '',
+    cloudHintError: false,
     statusBarHeight: 20,
     navTop: 64,
     capsuleRight: 100,
@@ -79,6 +108,12 @@ Page({
 
   onLoad() {
     this.initNavLayout()
+    this._bootStartedAt = Date.now()
+    if (this.data.bootVisible) {
+      // 兜底：云同步异常（syncFromCloud 直接 reject、广播丢失）时也要放行，
+      // 不能让用户永远停在一张启动屏上
+      this._bootTimer = setTimeout(() => this.finishBoot(), BOOT_TIMEOUT_MS)
+    }
   },
 
   // 自定义导航：按状态栏高度与系统胶囊实测位置算出头图顶部安全区
@@ -104,8 +139,59 @@ Page({
   },
 
   onShow() {
+    // 快速通道可能早于首页进入页面栈就广播完了（getCurrentPages 为空）。
+    // 本地档案已落地、或全量回流已结束，都直接收口，不必等 5 秒兜底。
+    if (this.data.bootVisible && !this.data.bootLeaving) {
+      const status = sync.getStatus()
+      if (status.pullSettled || storage.getProfile()) {
+        this.finishBoot()
+        return
+      }
+    }
     this.loadData()
   },
+
+  // 云端回流晚于首屏渲染：app.js 合并完成后广播，
+  // 先按最终数据重渲染遮罩下的内容，再淡出遮罩；用户只会看到
+  // 「品牌启动屏 → 首页」，不会先闪一下「设置档案」。
+  onCloudUpdate() {
+    if (this.data.bootVisible && !this.data.bootLeaving) {
+      this.finishBoot()
+    } else {
+      this.loadData()
+    }
+  },
+
+  // 启动遮罩收口。三段顺序不能改：
+  // 1) loadData 在遮罩仍不透明时把底层换成最终页面（skipEnter 已禁掉 10 处 rise-in，
+  //    节点一创建就是完全不透明的静止状态）；
+  // 2) 至少稳定展示 350ms、并留一帧让视图层完成这次重建，再开始淡出——
+  //    否则遮罩 opacity 1→0 与内容 0→1 的入场动画会叠在一起，中间出现
+  //    半透明糊状画面，就是「闪」；品牌屏一闪而过同样会被感知成闪；
+  // 3) 淡出结束才移除遮罩节点。
+  finishBoot() {
+    if (!this.data.bootVisible || this.data.bootLeaving) return
+    if (this._bootTimer) clearTimeout(this._bootTimer)
+    if (this._bootFrameTimer) clearTimeout(this._bootFrameTimer)
+    this._bootTimer = null
+    this.loadData()
+    // 「正在从云端恢复…」是遮罩期间的状态，收口后留着会在最终页面上再变一次文字。
+    // 全量同步结束会广播重算，届时按真实结果显示。
+    this.setData({ cloudHint: '', cloudHintError: false })
+    // 至少稳定展示 350ms，且与 loadData 的视图重建之间至少隔一帧。
+    // 两个条件取较大值：数据再快也不让品牌屏一闪而过，弱网则由 5s 超时兜底。
+    const startedAt = this._bootStartedAt || Date.now()
+    const lead = Math.max(BOOT_FRAME_MS, BOOT_MIN_VISIBLE_MS - (Date.now() - startedAt))
+    this._bootFrameTimer = setTimeout(() => {
+      this.setData({ bootLeaving: true })
+      this._bootFadeTimer = setTimeout(() => {
+        this.setData({ bootVisible: false, bootLeaving: false })
+      }, BOOT_FADE_MS)
+    }, lead)
+  },
+
+  // 遮罩期间吃掉点击 / 滑动，避免云端数据回来前误点「设置我的档案」
+  onBootTap() {},
 
   onHide() {
     this.dismissQuickToast()
@@ -113,6 +199,9 @@ Page({
 
   onUnload() {
     this.dismissQuickToast()
+    if (this._bootTimer) clearTimeout(this._bootTimer)
+    if (this._bootFrameTimer) clearTimeout(this._bootFrameTimer)
+    if (this._bootFadeTimer) clearTimeout(this._bootFadeTimer)
   },
 
   loadData() {
@@ -130,9 +219,26 @@ Page({
           if (s.step === 2) return Object.assign({}, s, { done: hasRecords })
           return Object.assign({}, s, { done: false })
         })
+        // 清缓存 / 换设备后云端回流晚于首屏渲染，别让用户误以为数据丢了就重设档案
+        const cloudStatus = sync.getStatus()
+        let cloudHint = ''
+        let cloudHintError = false
+        if (cloudStatus.enabled) {
+          if (!cloudStatus.pullSettled) {
+            cloudHint = '正在从云端恢复你的档案与记录，请稍等…'
+          } else if (cloudStatus.lastError) {
+            cloudHint = '云端数据暂未恢复：到「我的 → 云同步」点一下，能看到是没存上还是没拉取'
+            cloudHintError = true
+          } else if (cloudStatus.lastSyncAt) {
+            // 只给「曾经同步过、这次却没档案」的老用户指路；全新用户不打扰
+            cloudHint = '如果之前设过档案，可到「我的 → 云同步」查看云端是否保存'
+          }
+        }
         this.setData({
           hasProfile: false,
           onboardingSteps: steps,
+          cloudHint,
+          cloudHintError,
           stageNotice: blockedStage
             ? '检测到旧的备孕档案：备孕功能暂未开放，请重新设置孕期或产后档案。'
             : ''

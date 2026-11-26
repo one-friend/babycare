@@ -170,6 +170,24 @@ label i{color:var(--accent);font-style:normal}
 .notice.warning{background:var(--warning-soft);color:var(--warning);border-color:rgba(192,134,45,.25)}
 .foot{margin-top:34px;font-size:12px;color:var(--ink-3);text-align:center}
 @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}.swatches{grid-template-columns:repeat(3,1fr)}.toolgrid{grid-template-columns:repeat(2,1fr)}}
+.bootwrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.bootdemo{position:relative;width:230px;height:290px;flex-shrink:0;border:1px solid var(--line);border-radius:var(--r-card);background:linear-gradient(180deg,var(--surface-2) 0,var(--surface-2) 150px,var(--bg) 280px);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden}
+/* 品牌行 / slogan 与首页头图同位：淡出时上半屏不位移 */
+.bootdemo .bdnav{display:flex;align-items:center;height:34px;padding:10px 20px 0;flex-shrink:0}
+.bootdemo .bdbrand{display:flex;align-items:center;gap:6px;min-height:20px;line-height:20px;font-size:14px;letter-spacing:1px;color:var(--ink)}
+.bootdemo .bdmark{width:6px;height:11px;border-radius:50%;background:var(--primary);opacity:.85;transform:rotate(-30deg)}
+.bootdemo .bdlead{padding:10px 20px 0;flex-shrink:0}
+.bootdemo .bdslogan{display:flex;align-items:center;gap:6px;min-height:20px;line-height:20px;font-size:12px;letter-spacing:.5px;color:var(--ink-3)}
+.bootdemo .bdslogan::before{content:"";width:13px;height:1px;border-radius:2px;background:var(--primary);opacity:.65}
+.bootdemo .bdcenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:24px}
+.bootdots{display:flex;gap:7px}
+.bootdots i{width:6px;height:6px;border-radius:50%;background:var(--primary);opacity:.35;animation:bdpulse 1.2s ease-in-out infinite}
+.bootdots i.b2{animation-delay:.18s}
+.bootdots i.b3{animation-delay:.36s}
+@keyframes bdpulse{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:.9;transform:scale(1.15)}}
+.bootdemo .bdhint{margin-top:12px;font-size:12px;color:var(--ink-3);line-height:20px}
+.bootdemo .bdlabel{position:absolute;bottom:0;left:0;right:0;padding:7px 10px;background:var(--surface);border-top:1px solid var(--line);font-size:10px;color:var(--ink-3);text-align:center}
+.bootrules{flex:1;min-width:300px}
 </style>
 </head>
 <body>
@@ -440,6 +458,33 @@ label i{color:var(--accent);font-style:normal}
           <div class="statline"><span>其余页面</span><b>app.json 奶油白底 + 深色状态栏文字</b></div>
           <div class="statline"><span>回退方式</span><b>删掉 navigationStyle 一行即可恢复</b></div>
           <p class="lead" style="margin-top:18px">四个 Tab 的导航形态保持一致，切换时不再出现深绿横条闪动。真机需分别验证 iOS 与 Android 的状态栏高度。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel full">
+      <h2>冷启动过渡 · 不闪「设置档案」</h2>
+      <div class="sub">清缓存 / 换设备时云端回流晚于首屏渲染 · 品牌屏盖住引导页，回流后淡出到最终页面</div>
+      <div class="bootwrap">
+        <div class="bootdemo">
+          <div class="bdnav"><div class="bdbrand"><i class="bdmark"></i>慢慢记</div></div>
+          <div class="bdlead"><div class="bdslogan">轻轻记一笔，慢慢长大</div></div>
+          <div class="bdcenter">
+            <div class="bootdots"><i></i><i class="b2"></i><i class="b3"></i></div>
+            <div class="bdhint">正在取回你的记录…</div>
+          </div>
+          <div class="bdlabel">启动屏 · 品牌与头图同位 · 320ms 淡出</div>
+        </div>
+        <div class="bootrules">
+          <div class="statline"><span>触发条件</span><b>云同步启用 + 本机无档案；不读 pullSettled（tabBar 页面 JS 预加载时闸门状态不可靠）</b></div>
+          <div class="statline"><span>首屏时机</span><b>写进 Page 的 data 初值，不在 onLoad 里 setData（否则首屏已渲染引导页）</b></div>
+          <div class="statline"><span>只等档案</span><b>冷启动并行 fetchProfileFast() 单文档查询，profile 一落地就广播收口，不等 13 个集合 + 首传 + 补推</b></div>
+          <div class="statline"><span>收口顺序</span><b>loadData() 换好底层内容 → 至少稳定 350ms 且留一帧 → is-leaving → 320ms 后移除节点</b></div>
+          <div class="statline"><span>禁入场动画</span><b>skipEnter 常驻 → .no-enter .rise-in { animation: none }；10 处 riseIn 若与淡出叠加会出现半透明糊状画面</b></div>
+          <div class="statline"><span>视觉</span><b>品牌行 / slogan 用与头图完全相同的 navTop、40rpx 内距、28rpx 字阶与短线；上半区同色渐变，淡出时上半屏不位移</b></div>
+          <div class="statline"><span>点击</span><b>catchtap / catchtouchmove 吃掉交互，防止数据回来前误点「设置我的档案」</b></div>
+          <div class="statline"><span>兜底</span><b>5 秒超时强制淡出；云同步异常路径同样广播；广播早于入栈时 onShow 复核本地档案直接收口</b></div>
+          <div class="statline"><span>正常启动</span><b>本机已有档案时不加这一层，首屏零延迟</b></div>
         </div>
       </div>
     </div>

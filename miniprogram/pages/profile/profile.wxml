@@ -66,6 +66,18 @@
       </view>
       <view class="cloud-action">{{cloudChecking ? '检测中' : cloud.actionText}}</view>
     </view>
+    <view wx:if="{{cloudDetail}}" class="cloud-detail">
+      <view class="cloud-verdict {{cloudDetail.verdictOk ? 'ok' : 'warn'}}">{{cloudDetail.verdictText}}</view>
+      <view wx:for="{{cloudDetail.lines}}" wx:key="label" class="cloud-detail-line">
+        <text class="cloud-detail-label">{{item.label}}</text>
+        <text class="cloud-detail-value">{{item.value}}</text>
+      </view>
+      <view class="cloud-detail-actions">
+        <button wx:if="{{cloudDetail.canUpload}}" class="btn-primary cloud-detail-btn" bindtap="onCloudUpload" hover-class="button-hover">上传本机档案</button>
+        <button wx:if="{{cloudDetail.canRestore}}" class="btn-secondary cloud-detail-btn" bindtap="onCloudRestore" hover-class="button-hover">从云端恢复</button>
+      </view>
+      <view class="cloud-detail-tip">修好权限 / 集合后，再点上方「云同步」一行重新检测</view>
+    </view>
     <view class="danger-btn" bindtap="clearData">一键清除所有数据</view>
   </view>
 

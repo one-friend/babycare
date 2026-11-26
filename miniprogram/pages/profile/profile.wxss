@@ -109,6 +109,65 @@
   word-break: break-all;
 }
 
+/* 四段链路自检：把「没存上 / 没拉取 / 没渲染」摊开给用户看 */
+.cloud-detail {
+  margin: 0 0 24rpx;
+  padding: 24rpx;
+  background: var(--surface-2);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.cloud-verdict {
+  font-size: 25rpx;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--danger);
+  margin-bottom: 18rpx;
+}
+
+.cloud-verdict.ok { color: var(--primary); }
+
+.cloud-detail-line {
+  display: flex;
+  gap: 16rpx;
+  padding: 8rpx 0;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.cloud-detail-label {
+  flex-shrink: 0;
+  width: 130rpx;
+  color: var(--ink-3);
+}
+
+.cloud-detail-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.cloud-detail-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.cloud-detail-btn {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.cloud-detail-tip {
+  font-size: 21rpx;
+  color: var(--ink-3);
+  margin-top: 16rpx;
+  line-height: 1.5;
+}
+
 .cloud-action {
   flex-shrink: 0;
   font-size: 24rpx;

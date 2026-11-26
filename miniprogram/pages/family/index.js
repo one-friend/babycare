@@ -122,6 +122,10 @@ Page({
       .then(() => storage.syncFromCloud())
       .then(() => {
         this.setData({ busy: false })
+        // 首页可能已在页面栈里（分享卡片进来时也会预加载），立刻广播一次，
+        // 不等用户手动切 Tab 才由 onShow 重读档案
+        const app = getApp()
+        if (app && typeof app.notifyCloudUpdate === 'function') app.notifyCloudUpdate()
         wx.showToast({ title: '已加入空间', icon: 'none' })
         this.refresh()
       })

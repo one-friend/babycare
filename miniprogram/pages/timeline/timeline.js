@@ -72,6 +72,11 @@ Page({
     this.loadTimeline()
   },
 
+  // 云端回流完成后由 app.js 广播，重读本地记录
+  onCloudUpdate() {
+    this.onShow()
+  },
+
   loadTimeline() {
     const kicks = storage.getKicks().slice(0, 100).map((k) =>
       Object.assign({

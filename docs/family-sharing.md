@@ -124,3 +124,23 @@
 **已修**（2026-11-19）：`pages/family/index.js` 把本地档案快照（`stage` + 宝宝名 / 出生日期）随 `create` 一起传给 `utils/family.js`，云函数以客户端档案为准、云端只作兜底；同时 `sync.js` 的首次同步在「云端已有数据」分支补齐云端缺失的单例，避免以后再产生分叉。
 
 **升级后必须重新部署云函数**：右键 `cloudfunctions/family` →「上传并部署：云端安装依赖」。只改小程序代码不生效，云端仍在跑旧逻辑。若重部署后仍报错，检查「我的 → 档案」里阶段是否真的选了「产后」并重新保存一次。
+
+## 10. 排障：成员加入后首页停在「设置我的档案」
+
+**症状**：第二个微信号用邀请码加入空间后，成员列表里能看到他，但切回首页没有今日记录、没有最近记录，只有引导页「设置我的档案」。
+
+**两个叠加的根因**（2026-11-24 修）：
+
+1. **共享宝宝档案从来没写进云端**。`create` 只写了 `families` 主档的 `babyName` / `babyBirthDate` 和 `family_members`，`migrate` 也只搬 `vaccines` / `milestones` 单例，没有生成 `family_data` 里 `type = 'baby'` 的文档。owner 本机有私有 `bc_profile` 所以一切正常，**没有私有档案的成员读不到共享 baby**。
+2. **`getProfile()` 提前 return**。`storage.js` 原来是 `if (!profile) return profile`，只有私有档案存在时才合并 `bc_family_baby`。成员账号从未设过自己的档案，于是首页按 `hasProfile: false` 渲染引导页并 `return`，压根不会去读已经回流到本地的 `bc_feedings` / `bc_diapers` / `bc_sleeps` —— 记录其实早就拉回来了，只是没被渲染。
+
+**已修（全在小程序端，不用重新部署云函数）**：
+
+- `storage.getProfile()`：空间激活且 `bc_family_baby` 存在时，无私有档案就**合成**一份 `{ stage: 'postpartum', baby }`。合成结果**不落盘、不推私有域**，退出空间后自然回到「未设置档案」，不会在成员私有域里凭空造一份不属于他的产后档案。已有私有档案的成员合并共享 baby 并把首页阶段锁定为产后（私有的孕期 / 备孕数据完整保留，只是不决定首页结构）。
+- `storage.syncFromCloud()`：**存量空间自愈**。owner 每次同步发现云端 `singles.baby` 缺失，就用本地私有档案里的 baby 补推一次 `bc_family_baby`（走已有 `family.writeOp` → `write` action，owner 通过 `OWNER_ONLY_TYPES` 校验），历史空间无需重建、无需解散重来。新建空间也由这条路径在创建后的首次同步里补上。
+- `family.fetchBabyFast()` + `storage.applyFamilyProfileFast()` + `app.js`：冷启动快速通道改为**私有 profile 与共享 baby 两路并行**。清缓存 / 换设备的成员先靠 `info` 恢复空间归属、再靠 `read` 取回共享 baby，启动屏收口时底下已经是产后首页，不会先闪一次引导页。本地已有共享档案时零网络往返。
+- `pages/family/index.js`：加入成功后立刻 `notifyCloudUpdate()`，已在页面栈里的 Tab 不用等手动切换才刷新。
+
+**存量空间处理顺序（重要）**：自愈由 **owner** 触发，所以请先用**创建者账号**重新编译并打开一次小程序（确认云同步已完成），再用成员账号打开；owner 上线前成员仍会看到引导页。成员侧只需重新编译，不需要再退出 / 重新加入空间。
+
+**验收口径**：`getProfile()` 合成档案不写 `bc_profile`、不产生私有域 op；退出空间立即失效；owner 自愈只推一次、成员不推、云端已有 baby 不重复推；共享记录确实落到 `bc_feedings` 等本地 key；快速通道本地命中不发起云函数、清缓存后能恢复归属并取回 baby。

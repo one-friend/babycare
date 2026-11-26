@@ -18,6 +18,7 @@ Page({
     ],
     provinces: PROVINCES.map((p) => p.name),
     today: '',
+    saving: false,
     // 产假计算入口隐藏时，省份字段不再指向一个不存在的工具
     showLeaveHint: isToolEnabled('maternity-leave')
   },
@@ -100,10 +101,47 @@ Page({
       return
     }
 
-    storage.saveProfile(profile)
-    getApp().refreshProfile()
-    wx.showToast({ title: '保存成功' })
-    setTimeout(() => wx.navigateBack(), 500)
+    if (this.data.saving) return
+    this.setData({ saving: true })
+    wx.showLoading({ title: '正在保存', mask: true })
+
+    // 等云端给出真实结果再回复：以前「保存成功」只代表写进本机，
+    // 写入被权限拒绝 / 集合不存在时用户毫无察觉，清缓存才发现云端是空的。
+    Promise.resolve()
+      .then(() => storage.saveProfile(profile))
+      .then((res) => {
+        wx.hideLoading()
+        this.setData({ saving: false })
+        getApp().refreshProfile()
+        if (res && res.ok) {
+          wx.showToast({ title: '已保存并同步' })
+          setTimeout(() => wx.navigateBack(), 500)
+          return
+        }
+        const reason = (res && res.error) || '云端未确认，原因未知'
+        wx.showModal({
+          title: '档案只保存在本机',
+          content: `${reason}\n\n云端还没有这份档案，清缓存后仍会要求重新设置。点「查看详情」看是集合、权限还是环境问题。`,
+          confirmText: '查看详情',
+          cancelText: '先返回',
+          success: (m) => {
+            if (m.confirm) {
+              getApp().globalData.autoCloudInspect = true
+              wx.switchTab({ url: '/pages/profile/profile' })
+            } else {
+              wx.navigateBack()
+            }
+          }
+        })
+      })
+      .catch((e) => {
+        wx.hideLoading()
+        this.setData({ saving: false })
+        getApp().refreshProfile()
+        console.error('[profile/edit] 保存档案异常', e)
+        wx.showToast({ title: '已存到本机，云端校验失败', icon: 'none' })
+        setTimeout(() => wx.navigateBack(), 900)
+      })
   },
 
   validatePregnant(profile) {

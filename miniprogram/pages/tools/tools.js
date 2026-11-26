@@ -39,6 +39,11 @@ Page({
     })
   },
 
+  // 云端档案恢复后阶段可能变化（如孕期 -> 产后），重新算当前分组
+  onCloudUpdate() {
+    this.onShow()
+  },
+
   toggleGroup(e) {
     const id = e.currentTarget.dataset.id
     const groups = this.data.groups.map((g) =>

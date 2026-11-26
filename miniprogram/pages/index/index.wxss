@@ -576,6 +576,18 @@
   text-align: center;
 }
 
+.welcome-cloud-hint {
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--primary);
+  margin-top: 16rpx;
+  text-align: center;
+}
+
+.welcome-cloud-hint.is-error {
+  color: var(--danger);
+}
+
 /* ---------- 步骤 ---------- */
 
 .steps { display: flex; flex-direction: column; gap: 16rpx; }
@@ -788,3 +800,141 @@
 }
 
 .welcome-hero .hero-decor { opacity: 0.6; }
+
+/* ---------- 冷启动过渡 ----------
+   清缓存 / 换设备时云端回流晚于首屏渲染，直接渲染引导页会先闪一下
+   「设置我的档案」。只在「云同步启用 + 本机无档案」时盖一层品牌屏：
+   品牌行与 slogan 用和首页头图完全相同的位置、字阶、短线，淡出时上半屏
+   几乎不动，只有加载区消失、内容出现；正常启动不加这一层。 */
+
+/* 启动过渡期间整页禁用入场动画。首页有 10 处 .rise-in，遮罩淡出时
+   wx:if 会重建整棵内容树，若不禁用，内容 0→1 的 riseIn 与遮罩 1→0
+   的淡出叠加，中间出现半透明 + 位移的糊状画面，看起来就是「闪」。
+   skipEnter 在整个页面生命周期保持不变，避免移除 class 时动画重新播放。 */
+.index-root.no-enter .rise-in { animation: none; }
+
+.boot-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  /* 上半区与头图同色，淡出时不出现一整块底色突变 */
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--surface-2) 0, var(--surface-2) 300rpx, var(--bg) 560rpx);
+  opacity: 1;
+  transition: opacity 320ms ease;
+}
+
+.boot-mask.is-leaving { opacity: 0; }
+
+/* 与 .hero-nav 同位：同一个 navTop 高度、同一个 statusBarHeight 上边距、
+   同一个 40rpx 左 padding，品牌行在淡出前后不位移 */
+.boot-inner {
+  display: flex;
+  align-items: center;
+  padding-left: 40rpx;
+  padding-right: 40rpx;
+  flex-shrink: 0;
+}
+
+.boot-brand {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-height: 40rpx;
+  line-height: 40rpx;
+}
+
+.boot-mark {
+  width: 12rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.85;
+  transform: rotate(-30deg);
+}
+
+.boot-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+  color: var(--ink);
+  line-height: 40rpx;
+}
+
+/* 与 .hero-content 首行同位 */
+.boot-lead {
+  padding: 20rpx 40rpx 0;
+  flex-shrink: 0;
+}
+
+.boot-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 60rpx;
+}
+
+.boot-slogan {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-height: 40rpx;
+  margin-bottom: 12rpx;
+  line-height: 40rpx;
+}
+
+/* 短线与 .hero-slogan-rule 完全一致，淡出时看起来是同一个元素 */
+.boot-slogan-rule {
+  width: 26rpx;
+  height: 2rpx;
+  border-radius: 2rpx;
+  background: var(--primary);
+  opacity: 0.65;
+}
+
+.boot-slogan-text {
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-3);
+  line-height: 40rpx;
+}
+
+.boot-dots {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  min-height: 16rpx;
+  margin-top: 72rpx;
+}
+
+/* WXSS 不支持 :nth-child，三个点用显式类拉开动画相位 */
+.boot-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.35;
+  animation: bootPulse 1.2s ease-in-out infinite;
+}
+
+.boot-dot-b { animation-delay: 0.18s; }
+.boot-dot-c { animation-delay: 0.36s; }
+
+@keyframes bootPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 0.9; transform: scale(1.15); }
+}
+
+.boot-hint {
+  margin-top: 24rpx;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  line-height: 40rpx;
+}
